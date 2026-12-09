@@ -105,6 +105,8 @@
   .bstat .v{font-weight:700;font-variant-numeric:tabular-nums}
   .btotal{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-size:15px}
   .bstat .v{white-space:nowrap}
+  .treasury{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:14px}
+  .treasury b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .bpay-l{font-size:12px;color:var(--muted);margin-top:2px}
   .bpay{font-size:26px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}
   .bsub{font-size:12.5px;color:var(--muted);margin:3px 0 10px}
@@ -311,11 +313,12 @@
         <tbody id="matchBody"></tbody>
       </table>
     </div>
-    <p class="hint">El preu de cada partit es divideix entre els 2 seients. Cada persona paga la seva meitat + 118 € fixos de carnet de soci (2 carnets × 236 €, entre 4).</p>
+    <p class="hint">El preu de cada partit es divideix entre els 2 seients. Serveix per equilibrar el sorteig. Els diners no depenen d'això: cadascú va posar 499,50 € i a final de temporada el tresorer li torna el soci sobrant i la seva part de les vendes.</p>
   </section>
 
   <section id="balanceSection" class="hidden">
     <div class="step-label" style="margin-left:2px"><span class="step-num">4</span> Balanç final</div>
+    <div id="treasuryLine" class="treasury"></div>
     <div class="balance" id="balanceCards"></div>
     <div id="devBar" class="devbar"></div>
   </section>
@@ -410,6 +413,13 @@ function dateKey(m){
 const DISPLAY_ORDER = MATCHES.map((m,i)=>i)
   .sort((a,b)=> (dateKey(MATCHES[a])-dateKey(MATCHES[b])) || (a-b));
 const SOCI = 118; // 2 carnets x 236 € = 472 € / 4
+// Simple settlement agreed by the group: everyone paid the same quota up front
+// (2 x 749 € abonaments + 2 x 250 € estimated cards = 1.998 € / 4). At season end the
+// treasurer returns to each person the card money left over plus their share of sales.
+// Differences in match value between people are NOT compensated.
+const PAGAT = 1998/4;            // 499,50 € paid by each person
+const ABONAMENT = 2*749/4;       // 374,50 € per person
+const SOCI_SOBRANT = PAGAT - ABONAMENT - SOCI; // 7,00 € per person
 const COLORS = ['var(--p1)','var(--p2)','var(--p3)','var(--p4)'];
 let names = [];
 let order = [];
@@ -783,24 +793,24 @@ function renderBalance(){
   const cards=document.getElementById('balanceCards');
   cards.innerHTML='';
   stat.forEach((s,i)=>{
-    const pay = s.val + nobody + SOCI - sales[i];
+    const back = SOCI_SOBRANT + sales[i];   // what the treasurer returns
+    const cost = PAGAT - back;              // what the season ends up costing
     const nTxt = s.seats>s.matches ? `${s.matches} partits (${s.seats} seients)` : `${s.matches} ${s.matches===1?'partit':'partits'}`;
     const chTxt = anyCh ? ` · ${chN[i]} Champions` : '';
-    const row=(label,val,sign='')=>`<div class="bstat"><span>${label}</span><span class="v">${sign}${eur(val)}</span></div>`;
+    const row=(label,val)=>`<div class="bstat"><span>${label}</span><span class="v">${eur(val)}</span></div>`;
     const d=document.createElement('div');
     d.className='bcard p'+i;
     d.innerHTML=`
       <div class="bname">${names[i]}</div>
-      <div class="bpay-l">Pagues</div>
-      <div class="bpay">${eur(pay)}</div>
-      <div class="bsub">${nTxt}${chTxt}</div>
+      <div class="bpay-l">El tresorer et torna</div>
+      <div class="bpay">${eur(back)}</div>
+      <div class="bsub">Et surt per ${eur(cost)} · ${nTxt}${chTxt}</div>
       <details class="bdet" data-p="${i}" ${openDet.includes(i)?'open':''}>
         <summary>Veure detall</summary>
-        ${row(`Seients (${s.seats})`, s.val)}
-        ${row('Part fixa', SOCI+nobody, '+ ')}
-        ${recov[i]>0.004?row(`Venudes (${salesN[i]})`, recov[i], '− '):''}
-        ${shared[i]>0.004?row('Vendes comunes', shared[i], '− '):''}
-        <div class="bstat btotal"><span>Pagues</span><span class="v">${eur(pay)}</span></div>
+        ${row('Soci sobrant', SOCI_SOBRANT)}
+        ${recov[i]>0.004?row(`El teu seient venut (${salesN[i]})`, recov[i]):''}
+        ${shared[i]>0.004?row('Part comuna de vendes', shared[i]):''}
+        <div class="bstat btotal"><span>Et torna</span><span class="v">${eur(back)}</span></div>
       </details>`;
     d.querySelector('details').addEventListener('toggle',e=>{
       try{
@@ -811,6 +821,11 @@ function renderBalance(){
     });
     cards.appendChild(d);
   });
+  const tl=document.getElementById('treasuryLine');
+  if(tl){
+    const pot = 4*SOCI_SOBRANT + sales.reduce((t,x)=>t+x,0);
+    tl.innerHTML=`<span>Al compte del tresorer hi ha d'haver</span><b>${eur(pot)}</b>`;
+  }
   const vals=stat.map(s=>s.val);
   const dev=Math.max(...vals)-Math.min(...vals);
   const bar=document.getElementById('devBar');
