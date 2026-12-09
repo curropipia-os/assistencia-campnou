@@ -311,7 +311,7 @@
         <tbody id="matchBody"></tbody>
       </table>
     </div>
-    <p class="hint">El preu de cada partit es divideix entre els 2 seients. Cada persona paga la seva meitat + 125 € fixos de carnet de soci.</p>
+    <p class="hint">El preu de cada partit es divideix entre els 2 seients. Cada persona paga la seva meitat + 118 € fixos de carnet de soci (2 carnets × 236 €, entre 4).</p>
   </section>
 
   <section id="balanceSection" class="hidden">
@@ -409,7 +409,7 @@ function dateKey(m){
 }
 const DISPLAY_ORDER = MATCHES.map((m,i)=>i)
   .sort((a,b)=> (dateKey(MATCHES[a])-dateKey(MATCHES[b])) || (a-b));
-const SOCI = 125;
+const SOCI = 118; // 2 carnets x 236 € = 472 € / 4
 const COLORS = ['var(--p1)','var(--p2)','var(--p3)','var(--p4)'];
 let names = [];
 let order = [];
