@@ -215,6 +215,7 @@
       <li>Si ningú el vol, qui no pot anar en fa el que vulgui: el ven, el regala o el deixa buit. Si el ven, <b>recupera el que li costa el seient</b> i la resta es reparteix a parts iguals entre els 4 (ell inclòs).</li>
       <li>Si avisa tard i no hi ha temps de fer el pas 2, pot vendre'l igualment, però que no esdevingui costum.</li>
       <li>Si a última hora no hi pot anar i no l'ha pogut cedir ni vendre, <b>no toqueu l'eina</b>: el seient li continua comptant.</li>
+      <li>Si el seient el compra un altre del grup, es canvia el nom a l'eina i <b>els diners queden entre ells dos</b>. «Venut» és només per a vendes fora del grup.</li>
     </ol>
   </section>
 
@@ -826,12 +827,13 @@ function renderBalance(){
     const pot = 4*SOCI_SOBRANT + sales.reduce((t,x)=>t+x,0);
     tl.innerHTML=`<span>Al compte del tresorer hi ha d'haver</span><b>${eur(pot)}</b>`;
   }
-  const vals=stat.map(s=>s.val);
+  // the bar judges the ORIGINAL draw only: later swaps and deals between members don't move it
+  const vals = originalAssign ? origVal : stat.map(s=>s.val);
   const dev=Math.max(...vals)-Math.min(...vals);
   const bar=document.getElementById('devBar');
-  let cls='dev-good',msg='Repartiment molt equilibrat';
-  if(dev>30){cls='dev-bad';msg='Desequilibrat — ajusta o compensa amb un altre partit';}
-  else if(dev>15){cls='dev-mid';msg='Acceptable — es pot afinar';}
+  let cls='dev-good',msg='Sorteig molt equilibrat';
+  if(dev>30){cls='dev-bad';msg='Sorteig desequilibrat';}
+  else if(dev>15){cls='dev-mid';msg='Sorteig acceptable';}
   bar.className='devbar '+cls;
   bar.innerHTML=`<span>${msg}</span><span>Desviació màx.: <span class="dev-val">${eur(dev)}</span></span>`;
 }
