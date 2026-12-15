@@ -228,7 +228,7 @@
       </button>
       <button class="mode-btn" data-mode="champions">
         <b>Eliminatòries Champions</b>
-        <span>Vuitens, Quarts i Semis · quan es confirmin. Qui va al Madrid no va a Vuitens</span>
+        <span>Vuitens: qui no va anar al Madrid · Quarts: els altres dos · Semis: sorteig a part</span>
       </button>
       <button class="mode-btn" data-mode="copa">
         <b>Eliminatòries Copa</b>
@@ -566,25 +566,19 @@ function distribute(){
 
   const assign=[];
 
-  // CHAMPIONS knockouts: the only rule is "whoever got Real Madrid can't go to Vuitens".
-  // We pre-assign Vuitens first, excluding the Madrid winners, then the rest freely.
+  // CHAMPIONS knockouts (rules agreed by the group, no balancing):
+  //  - Vuitens: the two who did NOT go to Real Madrid in the regular phase
+  //  - Quarts: the other two (whoever went to Vuitens doesn't go to Quarts)
+  //  - Semis: left pending; drawn on its own with the "Sortejar semis" button
   if(mode==='champions'){
-    const vuitensMatch = pool.find(m=>m.part==='Vuitens');
-    if(vuitensMatch){
-      let people=eligibleFor(vuitensMatch);
-      if(rmWinners){
-        const pref=people.filter(p=>!rmWinners.has(p));
-        if(pref.length>=2) people=pref;
-      }
-      const b=pickPair(vuitensMatch, people);
-      commit(vuitensMatch, b.a, b.b);
-    }
-    const done=new Set(assign.map(a=>a.idx));
-    for(const m of pool){
-      if(done.has(m.idx)) continue;
-      const best=pickPair(m, eligibleFor(m));
-      commit(m, best.a, best.b);
-    }
+    const all=[0,1,2,3];
+    const vM=pool.find(m=>m.part==='Vuitens'), qM=pool.find(m=>m.part==='Quarts'), sM=pool.find(m=>m.part==='Semis');
+    const rm = rmWinners ? [...rmWinners].filter(p=>p>=0) : [];
+    const vPair = rm.length===2 ? all.filter(p=>!rm.includes(p)) : shuffle(all.slice()).slice(0,2);
+    const qPair = all.filter(p=>!vPair.includes(p));
+    if(vM) assign.push({...vM, s1:vPair[0], s2:vPair[1]});
+    if(qM) assign.push({...qM, s1:qPair[0], s2:qPair[1]});
+    if(sM) assign.push({...sM, s1:-1, s2:-1});
     return assign;
   }
 
@@ -671,15 +665,18 @@ function renderTable(){
     );
     const tr=document.createElement('tr');
     const unassigned = a.s1<0 && a.s2<0;
+    const semisPending = unassigned && m.comp==='Champions' && m.part==='Semis';
     if(changed) tr.style.background='#fff8e8';
     if(unassigned) tr.style.background='#f0eee9';
     tr.innerHTML=`
       <td style="font-size:12px;color:var(--muted)">${m.jor}</td>
-      <td><b>${m.part}</b>${m.data!=='—'?`<br><span style="font-size:11px;color:var(--muted)">${m.data}</span>`:''}${changed?'<br><span style="font-size:10px;color:var(--sand);font-weight:700">✎ CANVIAT</span>':''}${unassigned?'<br><span style="font-size:10px;color:var(--muted);font-weight:700">⚠ SENSE COBRIR</span>':''}</td>
+      <td><b>${m.part}</b>${m.data!=='—'?`<br><span style="font-size:11px;color:var(--muted)">${m.data}</span>`:''}${changed?'<br><span style="font-size:10px;color:var(--sand);font-weight:700">✎ CANVIAT</span>':''}${unassigned&&!semisPending?'<br><span style="font-size:10px;color:var(--muted);font-weight:700">⚠ SENSE COBRIR</span>':''}</td>
       <td class="hide-m"><span class="cat-pill ${catClass(m.cat)}">${m.cat}</span></td>
       <td class="preu">${m.preu.toFixed(2)} €</td>
-      <td>${seatSelect(i,1,a.s1, changed&&orig?orig.s1:undefined, a.v1)}</td>
-      <td>${seatSelect(i,2,a.s2, changed&&orig?orig.s2:undefined, a.v2)}</td>`;
+      ${semisPending
+        ? `<td colspan="2"><button class="btn-primary semis-btn" data-match="${i}">Sortejar semis</button><div style="font-size:10.5px;color:var(--muted);margin-top:4px">Quan es confirmin. Sorteig entre els 4.</div></td>`
+        : `<td>${seatSelect(i,1,a.s1, changed&&orig?orig.s1:undefined, a.v1)}</td>
+      <td>${seatSelect(i,2,a.s2, changed&&orig?orig.s2:undefined, a.v2)}</td>`}`;
     body.appendChild(tr);
   });
   // wire up the selects
@@ -689,9 +686,27 @@ function renderTable(){
   body.querySelectorAll('.sold-cb').forEach(cb=>{
     cb.addEventListener('change',()=>onSoldToggle(cb));
   });
+  body.querySelectorAll('.semis-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>drawSemis(+btn.dataset.match));
+  });
   body.querySelectorAll('.sold-price').forEach(inp=>{
     inp.addEventListener('change',()=>onSoldPrice(inp));
   });
+}
+
+// Semis: independent random draw among the 4 (any pair, equal odds), done when confirmed
+function drawSemis(mi){
+  const a=currentAssign.find(x=>x.idx===mi);
+  if(!a) return;
+  if(!confirm('Sortejar ara qui va a les semis?\n\nEs tria una parella a l\'atzar entre els 4 i es desa per a tothom.')) return;
+  const pair=shuffle([0,1,2,3]).slice(0,2);
+  a.s1=pair[0]; a.s2=pair[1];
+  // the draw itself is the baseline, so it isn't shown as a manual change
+  const o=(originalAssign||[]).find(x=>x.idx===mi);
+  if(o){ o.s1=a.s1; o.s2=a.s2; }
+  renderTable();
+  renderBalance();
+  saveDraw(currentAssign);
 }
 
 // "Venut" checkbox: marks a seat as sold (price filled in afterwards)
@@ -848,8 +863,10 @@ function updateClasicBox(){
     box.innerHTML = `<b>Nota:</b> aquest és el sorteig inicial de la temporada (Lliga + fase lliga de Champions). `+
       `Les eliminatòries de Champions i Copa es sortegen a part quan es confirmin, des del selector de dalt.`;
   } else if(mode==='champions'){
-    const known = rmWinners ? `Qui va al Madrid (<b>${[...rmWinners].map(i=>names[i]).join(' i ')}</b>) queda exclòs dels Vuitens.` :
-      `Encara no consta qui va al Madrid al sorteig de fase regular; fes-lo primer perquè s'apliqui la regla.`;
+    const rm = rmWinners ? [...rmWinners].filter(i=>i>=0) : [];
+    const known = rm.length===2
+      ? `Vuitens: qui no va anar al Madrid. Quarts: <b>${rm.map(i=>names[i]).join(' i ')}</b>, que hi van anar. Semis: sorteig a part quan es confirmin.`
+      : `Encara no consta qui va anar al Madrid a la fase regular, així que vuitens i quarts es reparteixen a l'atzar. Semis: sorteig a part.`;
     box.innerHTML = `<b>Eliminatòries Champions.</b> `+known;
   } else {
     box.innerHTML = `<b>Eliminatòries Copa.</b> Repartiment equilibrat, sense regles especials.`;
