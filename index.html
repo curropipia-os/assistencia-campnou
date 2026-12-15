@@ -809,7 +809,9 @@ function renderBalance(){
   const cards=document.getElementById('balanceCards');
   cards.innerHTML='';
   stat.forEach((s,i)=>{
-    const back = SOCI_SOBRANT + sales[i];   // what the treasurer returns
+    // the card money left over belongs to the season: only the regular phase carries it
+    const socBack = mode==='regular' ? SOCI_SOBRANT : 0;
+    const back = socBack + sales[i];        // what the treasurer returns (for this phase)
     const cost = PAGAT - back;              // what the season ends up costing
     const nTxt = s.seats>s.matches ? `${s.matches} partits (${s.seats} seients)` : `${s.matches} ${s.matches===1?'partit':'partits'}`;
     const chTxt = anyCh ? ` · ${chN[i]} Champions` : '';
@@ -818,12 +820,12 @@ function renderBalance(){
     d.className='bcard p'+i;
     d.innerHTML=`
       <div class="bname">${names[i]}</div>
-      <div class="bpay-l">El tresorer et torna</div>
+      <div class="bpay-l">${mode==='regular'?'El tresorer et torna':"D'aquesta fase, el tresorer et torna"}</div>
       <div class="bpay">${eur(back)}</div>
-      <div class="bsub">Et surt per ${eur(cost)} · ${nTxt}${chTxt}</div>
+      <div class="bsub">${mode==='regular'?`Et surt per ${eur(cost)} · `:''}${nTxt}${chTxt}</div>
       <details class="bdet" data-p="${i}" ${openDet.includes(i)?'open':''}>
         <summary>Veure detall</summary>
-        ${row('Soci sobrant', SOCI_SOBRANT)}
+        ${socBack>0?row('Soci sobrant', socBack):''}
         ${recov[i]>0.004?row(`El teu seient venut (${salesN[i]})`, recov[i]):''}
         ${shared[i]>0.004?row('Part comuna de vendes', shared[i]):''}
         <div class="bstat btotal"><span>Et torna</span><span class="v">${eur(back)}</span></div>
@@ -839,8 +841,9 @@ function renderBalance(){
   });
   const tl=document.getElementById('treasuryLine');
   if(tl){
-    const pot = 4*SOCI_SOBRANT + sales.reduce((t,x)=>t+x,0);
-    tl.innerHTML=`<span>Al compte del tresorer hi ha d'haver</span><b>${eur(pot)}</b>`;
+    const pot = (mode==='regular' ? 4*SOCI_SOBRANT : 0) + sales.reduce((t,x)=>t+x,0);
+    const lbl = mode==='regular' ? "Al compte del tresorer hi ha d'haver (fase regular)" : "Vendes d'aquesta fase al compte del tresorer";
+    tl.innerHTML=`<span>${lbl}</span><b>${eur(pot)}</b>`;
   }
   // the bar judges the ORIGINAL draw only: later swaps and deals between members don't move it
   const vals = originalAssign ? origVal : stat.map(s=>s.val);
