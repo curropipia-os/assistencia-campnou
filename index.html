@@ -237,7 +237,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" id="participantsCard">
     <div class="step-label"><span class="step-num">2</span> Els 4 participants</div>
     <div class="names">
       <input id="n0" placeholder="Nom 1" value="Berni">
@@ -887,6 +887,9 @@ function updateLockUI(){
   ['drawBtn','wipeBtn','resetBtn'].forEach(id=>{ const b=document.getElementById(id); if(b) b.style.display = locked?'none':''; });
   const n=document.getElementById('regularLockNote');
   if(n) n.classList.toggle('hidden', !locked);
+  // with the regular draw closed, the participants/order block has nothing left to do
+  const pc=document.getElementById('participantsCard');
+  if(pc) pc.style.display = locked ? 'none' : '';
 }
 
 async function draw(askConfirm){
