@@ -250,6 +250,7 @@
       <button class="btn-ghost" id="resetBtn">Reiniciar</button>
       <button class="btn-ghost" id="wipeBtn" style="color:var(--grana);border-color:var(--grana)">Esborrar aquest sorteig del núvol</button>
     </div>
+    <p id="regularLockNote" class="hint hidden" style="margin-top:12px;padding:10px 12px;background:#fdf3dd;border:1px solid var(--or);border-radius:8px;color:var(--ink)">🔒 El sorteig de la fase regular està tancat: no es pot tornar a fer ni esborrar. Els canvis de seient i les vendes es continuen fent a la taula de repartiment.</p>
     <div id="orderZone" class="hidden">
       <div class="step-label" style="margin-top:20px"><span class="step-num">3</span> Ordre de tria sortejat</div>
       <div class="order-chips" id="orderChips"></div>
@@ -876,7 +877,20 @@ function updateClasicBox(){
   }
 }
 
+// The regular-phase draw is final: it can't be redone or wiped from the page.
+// This is a hard lock (it doesn't depend on the cloud loading), so a failed load
+// or a paused database can never lead to the saved draw being overwritten.
+const REGULAR_LOCKED = true;
+function isLocked(){ return mode==='regular' && REGULAR_LOCKED; }
+function updateLockUI(){
+  const locked=isLocked();
+  ['drawBtn','wipeBtn','resetBtn'].forEach(id=>{ const b=document.getElementById(id); if(b) b.style.display = locked?'none':''; });
+  const n=document.getElementById('regularLockNote');
+  if(n) n.classList.toggle('hidden', !locked);
+}
+
 async function draw(askConfirm){
+  if(isLocked()){ updateLockUI(); return; }
   if(askConfirm && hasSavedDraw[mode]){
     const ok = confirm(`Ja hi ha un sorteig de "${MODE_LABEL[mode]}" guardat al núvol, visible pels 4. Si en fas un de nou, el sobreescriuràs per a tothom.\n\nVols continuar?`);
     if(!ok) return;
@@ -962,6 +976,7 @@ async function loadRmWinners(){
 }
 
 async function loadSavedDraw(){
+  updateLockUI();
   if(!cloudReady){ setSyncStatus('sync-off','Sense connexió al núvol (falten les claus de Supabase al fitxer)'); return; }
   setSyncStatus('sync-wait','Carregant sorteig guardat…');
   // always try to know the Madrid winners (for champions rule), from the regular row
@@ -1034,6 +1049,7 @@ document.getElementById('drawBtn').addEventListener('click',()=>draw(true));docu
 });
 
 document.getElementById('wipeBtn').addEventListener('click',async ()=>{
+  if(isLocked()){ updateLockUI(); return; }
   if(!cloudReady){ alert('No hi ha connexió al núvol.'); return; }
   const ok = confirm(`Vols ESBORRAR del núvol el sorteig de "${MODE_LABEL[mode]}"?\n\nAixò l'elimina per als 4 i no es pot desfer. Els altres modes no es toquen.`);
   if(!ok) return;
