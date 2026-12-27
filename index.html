@@ -138,11 +138,16 @@
   .sync-wait{background:#fdf3dd;color:#8a5a00;border:1px solid var(--or)}
   .sync-off{background:#fbe6e9;color:var(--grana);border:1px solid var(--grana)}
   .sync-dot{width:8px;height:8px;border-radius:50%;background:currentColor}
-  .mode-select{display:grid;gap:8px;grid-template-columns:1fr}
-  @media(min-width:640px){.mode-select{grid-template-columns:1fr 1fr 1fr}}
-  .mode-btn{text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;transition:.15s;display:flex;flex-direction:column;gap:3px}
-  .mode-btn b{font-size:14px}
-  .mode-btn span{font-size:11.5px;color:var(--muted);line-height:1.35}
+  .mode-select{display:flex;gap:6px;flex-wrap:wrap}
+  .mode-btn{padding:8px 14px;border:1.5px solid var(--line);border-radius:99px;background:#fff;transition:.15s;font-size:13.5px}
+  .mode-btn b{font-size:13.5px}
+  .head-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .nav-link{font-size:13.5px;font-weight:700;color:var(--blau);text-decoration:none;white-space:nowrap;padding:6px 0}
+  .nav-link:hover{text-decoration:underline}
+  .view-title{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:22px 0 4px}
+  .pending.hidden{display:none}
+  .pending{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--or);background:#fdf3dd;border-radius:12px;font-size:14px}
+  .sec-title{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:24px 0 10px}
   .mode-btn:hover{border-color:var(--sea-bright)}
   .mode-btn.on{border-color:var(--grana);background:#fdf0f3;box-shadow:0 0 0 1px var(--grana) inset}
   .seat-select{padding:5px 8px;border:1px solid var(--line);border-radius:7px;font-size:13px;font-weight:700;background:#fff;cursor:pointer;font-family:inherit;max-width:110px}
@@ -192,147 +197,163 @@
 <div class="band"></div>
 <header>
   <div class="wrap">
-    <div class="eyebrow">Repartiment d'abonaments · 2 pases · 4 persones</div>
-    <h1>Sorteig <span>FC Barcelona</span> 2026-27</h1>
-    <p class="sub">Introdueix els 4 noms, marca les restriccions si cal, i sorteja. El repartiment assigna cada partit (de més car a més barat) a les 2 persones amb menys valor acumulat fins al moment, respectant els bloquejos. L'objectiu és igualar el valor total de cadascú.</p>
+    <div class="head-row">
+      <div>
+        <div class="eyebrow">Repartiment d'abonaments · 2 pases · 4 persones</div>
+        <h1>Sorteig <span>FC Barcelona</span> 2026-27</h1>
+      </div>
+      <a class="nav-link" href="#bases" id="toBases">Bases i normes →</a>
+    </div>
     <div id="syncStatus" class="sync-status sync-wait"><span class="sync-dot"></span>Connectant amb el núvol…</div>
   </div>
 </header>
 
 <div class="wrap">
 
-  <section class="card" id="summaryCard">
-    <div class="step-label">Partits de casa per categoria · temporada 2026-27</div>
-    <div id="catSummary" class="cat-summary"></div>
-    <p class="hint" style="margin-top:12px">Aquest és el repartiment que cal equilibrar: idealment cada persona acaba amb un mix semblant de cada color, no només el mateix nombre de partits.</p>
-  </section>
+  <!-- ===================== MAIN VIEW: day-to-day ===================== -->
+  <div id="viewMain">
 
-  <section class="card rules">
-    <h2>Quan algú no pot anar a un partit</h2>
-    <ol>
-      <li>Ho diu al grup <b>com a mínim 7 dies abans</b> (o tan aviat com ho sàpiga).</li>
-      <li>Els altres tres tenen <b>prioritat</b> per quedar-se el seient. Si algú el vol, es fa el canvi a l'eina i el seient passa a comptar-li a ell.</li>
-      <li>Si ningú el vol, qui no pot anar en fa el que vulgui: el ven, el regala o el deixa buit. Si el ven, <b>recupera el que li costa el seient</b> i la resta es reparteix a parts iguals entre els 4 (ell inclòs).</li>
-      <li>Si avisa tard i no hi ha temps de fer el pas 2, pot vendre'l igualment, però que no esdevingui costum.</li>
-      <li>Si a última hora no hi pot anar i no l'ha pogut cedir ni vendre, <b>no toqueu l'eina</b>: el seient li continua comptant.</li>
-      <li>Si el seient el compra un altre del grup, es canvia el nom a l'eina i <b>els diners queden entre ells dos</b>. «Venut» és només per a vendes fora del grup.</li>
-    </ol>
-  </section>
+    <section style="margin-top:20px">
+      <div class="mode-select" id="modeSelect">
+        <button class="mode-btn on" data-mode="regular"><b>Fase regular</b></button>
+        <button class="mode-btn" data-mode="champions"><b>Champions</b></button>
+        <button class="mode-btn" data-mode="copa"><b>Copa</b></button>
+      </div>
+    </section>
 
-  <section class="card">
-    <div class="step-label"><span class="step-num">1</span> Quin sorteig vols fer?</div>
-    <div class="mode-select" id="modeSelect">
-      <button class="mode-btn on" data-mode="regular">
-        <b>Fase regular</b>
-        <span>19 Lliga + 4 fase lliga Champions · el sorteig inicial de la temporada</span>
-      </button>
-      <button class="mode-btn" data-mode="champions">
-        <b>Eliminatòries Champions</b>
-        <span>Vuitens: qui no va anar al Madrid · Quarts: els altres dos · Semis: sorteig a part</span>
-      </button>
-      <button class="mode-btn" data-mode="copa">
-        <b>Eliminatòries Copa</b>
-        <span>Quarts i Semis de Copa · quan es confirmin</span>
-      </button>
+    <div id="pendingDraw" class="pending hidden" style="margin-top:16px">
+      <span id="pendingText">Encara no s'ha fet el sorteig d'aquesta fase.</span>
+      <button class="btn-primary" id="drawNowBtn">Fer-lo ara</button>
     </div>
-  </section>
 
-  <section class="card" id="participantsCard">
-    <div class="step-label"><span class="step-num">2</span> Els 4 participants</div>
-    <div class="names">
-      <input id="n0" placeholder="Nom 1" value="Berni">
-      <input id="n1" placeholder="Nom 2" value="Carol">
-      <input id="n2" placeholder="Nom 3" value="Isaac">
-      <input id="n3" placeholder="Nom 4" value="Raúl">
-    </div>
-    <div class="row-btns">
-      <button class="btn-primary" id="drawBtn">Sortejar ordre i repartir</button>
-      <button class="btn-ghost" id="resetBtn">Reiniciar</button>
-      <button class="btn-ghost" id="wipeBtn" style="color:var(--grana);border-color:var(--grana)">Esborrar aquest sorteig del núvol</button>
-    </div>
-    <p id="regularLockNote" class="hint hidden" style="margin-top:12px;padding:10px 12px;background:#fdf3dd;border:1px solid var(--or);border-radius:8px;color:var(--ink)">🔒 El sorteig de la fase regular està tancat: no es pot tornar a fer ni esborrar. Els canvis de seient i les vendes es continuen fent a la taula de repartiment.</p>
-    <div id="orderZone" class="hidden">
-      <div class="step-label" style="margin-top:20px"><span class="step-num">3</span> Ordre de tria sortejat</div>
-      <div class="order-chips" id="orderChips"></div>
-      <div class="clasic-box" id="clasicBox"></div>
-    </div>
-  </section>
+    <section id="balanceSection" class="hidden">
+      <div class="sec-title">El tresorer et torna</div>
+      <div id="treasuryLine" class="treasury"></div>
+      <div class="balance" id="balanceCards"></div>
+    </section>
 
-  <section class="card" style="margin-top:18px">
-    <div class="step-label" style="justify-content:space-between;display:flex;align-items:center">
-      <span><span class="step-num">✗</span> Restriccions de disponibilitat (opcional)</span>
-      <button id="blockToggle" class="collapse-btn" aria-expanded="true">Amaga ▲</button>
-    </div>
-    <div id="blockPanel">
-      <p id="blockLockNote" class="hint hidden" style="margin:0 0 10px;padding:10px 12px;background:#fdf3dd;border:1px solid var(--or);border-radius:8px;color:var(--ink)">🔒 Les restriccions només s'apliquen en fer el sorteig, i aquest ja està fet. Per canviar qui va a un partit, cediu el seient amb el desplegable de la taula de repartiment.</p>
-      <p class="hint" style="margin-top:0">Marca qui <b>NO</b> pot anar a cada partit. El sorteig no li assignarà aquell partit. Deixa-ho en blanc si tothom pot anar-hi.</p>
+    <section id="tableSection" class="card hidden" style="margin-top:22px">
+      <div class="step-label">Partits</div>
+      <p class="hint" style="margin-top:0">Per cedir un seient, tria la persona al desplegable. Si una entrada s'ha venut a algú de fora del grup, marca <b>Venut</b> i escriu-hi el preu. Tot es desa sol per als 4.</p>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--p1)"></span><b id="lg0">P1</b></span>
+        <span><span class="dot" style="background:var(--p2)"></span><b id="lg1">P2</b></span>
+        <span><span class="dot" style="background:var(--p3)"></span><b id="lg2">P3</b></span>
+        <span><span class="dot" style="background:var(--p4)"></span><b id="lg3">P4</b></span>
+      </div>
       <div style="overflow-x:auto;margin-top:12px">
-        <table id="blockTable">
+        <table id="matchTable">
           <thead>
             <tr>
               <th>J</th>
               <th>Partit</th>
-              <th id="bh0" style="text-align:center">P1</th>
-              <th id="bh1" style="text-align:center">P2</th>
-              <th id="bh2" style="text-align:center">P3</th>
-              <th id="bh3" style="text-align:center">P4</th>
+              <th class="hide-m">Categoria</th>
+              <th class="preu">Preu</th>
+              <th>Seient 1</th>
+              <th>Seient 2</th>
             </tr>
           </thead>
-          <tbody id="blockBody"></tbody>
+          <tbody id="matchBody"></tbody>
         </table>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="card" style="margin-top:18px">
-    <div class="step-label"><span class="step-num">i</span> Partits de casa per categoria</div>
-    <p class="hint" style="margin-top:0">Aquests són els 28 partits a repartir (19 de Lliga + rondes europees/Copa estimades). Busqueu que cadascú acumuli un mix semblant de cada categoria, no només el mateix nombre.</p>
-    <div class="cat-legend" id="catLegendMain" style="margin-top:12px"></div>
-  </section>
+    <p style="margin:22px 0 0;text-align:center"><a class="nav-link" href="#bases">Bases i normes del sorteig →</a></p>
+  </div>
 
-  <section id="tableSection" class="card hidden">
-    <div class="step-label"><span class="step-num">3</span> Repartiment partit a partit</div>
-    <p class="hint" style="margin-top:0">Pots canviar qui va a cada partit amb els desplegables (per exemple si algú no pot anar-hi un cap de setmana). El saldo de sota s'actualitza sol i es desa al núvol. Els partits modificats es marquen en groc.<br>Si una entrada s'ha venut, marca <b>Venut</b> i escriu-hi el preu de venda. Qui tenia el seient recupera el que li costa i l'excedent es reparteix a parts iguals entre els 4.</p>
-    <div class="legend">
-      <span><span class="dot" style="background:var(--p1)"></span><b id="lg0">P1</b></span>
-      <span><span class="dot" style="background:var(--p2)"></span><b id="lg1">P2</b></span>
-      <span><span class="dot" style="background:var(--p3)"></span><b id="lg2">P3</b></span>
-      <span><span class="dot" style="background:var(--p4)"></span><b id="lg3">P4</b></span>
-    </div>
-    <div class="cat-legend" id="catLegend"></div>
-    <div style="overflow-x:auto;margin-top:12px">
-      <table id="matchTable">
-        <thead>
-          <tr>
-            <th>J</th>
-            <th>Partit</th>
-            <th class="hide-m">Categoria</th>
-            <th class="preu">Preu</th>
-            <th>Seient 1</th>
-            <th>Seient 2</th>
-          </tr>
-        </thead>
-        <tbody id="matchBody"></tbody>
-      </table>
-    </div>
-    <p class="hint">El preu de cada partit es divideix entre els 2 seients. Serveix per equilibrar el sorteig. Els diners no depenen d'això: cadascú va posar 499,50 € i a final de temporada el tresorer li torna el soci sobrant i la seva part de les vendes.</p>
-  </section>
+  <!-- ===================== SECOND LEVEL: rules and draw ===================== -->
+  <div id="viewBases" hidden>
+    <a class="nav-link" href="#" id="backTop" style="display:inline-block;margin-top:18px">← Tornar als partits</a>
+    <div class="view-title">Bases i normes del sorteig</div>
+    <p class="hint" style="margin-top:0">Fase que estàs mirant: <b id="basesMode">Fase regular</b>. Es canvia amb les pestanyes de la pàgina principal.</p>
 
-  <section id="balanceSection" class="hidden">
-    <div class="step-label" style="margin-left:2px"><span class="step-num">4</span> Balanç final</div>
-    <div id="treasuryLine" class="treasury"></div>
-    <div class="balance" id="balanceCards"></div>
-    <div id="devBar" class="devbar"></div>
-  </section>
+    <section class="card rules" style="margin-top:18px">
+      <h2>Quan algú no pot anar a un partit</h2>
+      <ol>
+        <li>Ho diu al grup <b>com a mínim 7 dies abans</b> (o tan aviat com ho sàpiga).</li>
+        <li>Els altres tres tenen <b>prioritat</b> per quedar-se el seient. Si algú el vol, es fa el canvi a l'eina i el seient passa a comptar-li a ell.</li>
+        <li>Si ningú el vol, qui no pot anar en fa el que vulgui: el ven, el regala o el deixa buit. Si el ven, <b>recupera el que li costa el seient</b> i la resta es reparteix a parts iguals entre els 4 (ell inclòs).</li>
+        <li>Si avisa tard i no hi ha temps de fer el pas 2, pot vendre'l igualment, però que no esdevingui costum.</li>
+        <li>Si a última hora no hi pot anar i no l'ha pogut cedir ni vendre, <b>no toqueu l'eina</b>: el seient li continua comptant.</li>
+        <li>Si el seient el compra un altre del grup, es canvia el nom a l'eina i <b>els diners queden entre ells dos</b>. «Venut» és només per a vendes fora del grup.</li>
+      </ol>
+    </section>
 
-  <section class="card" style="margin-top:26px">
-    <div class="step-label"><span class="step-num">✓</span> Test de transparència · comprova que és aleatori</div>
-    <p class="hint" style="margin-top:0">Fa 10.000 sorteigs amb <code>Math.random()</code> del teu navegador i compta quants cops queda primer cadascú. Si és aleatori de veritat, tots han de rondar el 25% (2.500). Cap número "màgic", cap trampa.</p>
-    <div class="row-btns">
-      <button class="btn-ghost" id="testBtn">Executar 10.000 sorteigs</button>
-    </div>
-    <div id="testResult" class="hidden" style="margin-top:16px"></div>
-  </section>
+    <section class="card" style="margin-top:18px">
+      <div class="step-label">Diners</div>
+      <p class="hint" style="margin:0">Cadascú va posar 499,50 €. A final de temporada el tresorer torna a cadascú els 7 € de soci que van sobrar (els carnets van costar 236 € i no 250 €) i la seva part de les vendes. Les diferències de valor entre els partits de cadascú no es compensen: el preu dels partits només serveix per equilibrar el sorteig.</p>
+    </section>
+
+    <section class="card" style="margin-top:18px">
+      <div class="step-label">Partits de casa per categoria</div>
+      <p class="hint" style="margin-top:0">El preu de cada partit es divideix entre els 2 seients i serveix perquè el sorteig reparteixi de manera equilibrada els partits bons i els fluixos.</p>
+      <div class="cat-legend" id="catLegendMain" style="margin-top:12px"></div>
+      <div class="cat-legend" id="catLegend" style="display:none"></div>
+    </section>
+
+    <section class="card" id="participantsCard" style="margin-top:18px">
+      <div class="step-label">Sorteig: participants i ordre</div>
+      <div class="names">
+        <input id="n0" placeholder="Nom 1" value="Berni">
+        <input id="n1" placeholder="Nom 2" value="Carol">
+        <input id="n2" placeholder="Nom 3" value="Isaac">
+        <input id="n3" placeholder="Nom 4" value="Raúl">
+      </div>
+      <div class="row-btns">
+        <button class="btn-primary" id="drawBtn">Sortejar ordre i repartir</button>
+        <button class="btn-ghost" id="resetBtn">Reiniciar</button>
+        <button class="btn-ghost" id="wipeBtn" style="color:var(--grana);border-color:var(--grana)">Esborrar aquest sorteig del núvol</button>
+      </div>
+      <p id="regularLockNote" class="hint hidden" style="margin-top:12px;padding:10px 12px;background:#fdf3dd;border:1px solid var(--or);border-radius:8px;color:var(--ink)">🔒 El sorteig de la fase regular està tancat: no es pot tornar a fer ni esborrar.</p>
+      <div id="orderZone" class="hidden">
+        <div class="step-label" style="margin-top:20px">Ordre de tria sortejat</div>
+        <div class="order-chips" id="orderChips"></div>
+        <div class="clasic-box" id="clasicBox"></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:18px">
+      <div class="step-label" style="justify-content:space-between;display:flex;align-items:center">
+        <span>Restriccions de disponibilitat</span>
+        <button id="blockToggle" class="collapse-btn" aria-expanded="true">Amaga ▲</button>
+      </div>
+      <div id="blockPanel">
+        <p id="blockLockNote" class="hint hidden" style="margin:0 0 10px;padding:10px 12px;background:#fdf3dd;border:1px solid var(--or);border-radius:8px;color:var(--ink)">🔒 Les restriccions només s'apliquen en fer el sorteig, i aquest ja està fet. Per canviar qui va a un partit, cediu el seient amb el desplegable de la taula de partits.</p>
+        <p class="hint" style="margin-top:0">Marca qui <b>NO</b> pot anar a cada partit. El sorteig no li assignarà aquell partit. Deixa-ho en blanc si tothom pot anar-hi.</p>
+        <div style="overflow-x:auto;margin-top:12px">
+          <table id="blockTable">
+            <thead>
+              <tr>
+                <th>J</th>
+                <th>Partit</th>
+                <th id="bh0" style="text-align:center">P1</th>
+                <th id="bh1" style="text-align:center">P2</th>
+                <th id="bh2" style="text-align:center">P3</th>
+                <th id="bh3" style="text-align:center">P4</th>
+              </tr>
+            </thead>
+            <tbody id="blockBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:18px">
+      <div class="step-label">Equilibri del sorteig</div>
+      <div id="devBar" class="devbar" style="margin-top:0"></div>
+    </section>
+
+    <section class="card" style="margin-top:18px">
+      <div class="step-label">Test de transparència · comprova que és aleatori</div>
+      <p class="hint" style="margin-top:0">Fa 10.000 sorteigs amb <code>Math.random()</code> del teu navegador i compta quants cops queda primer cadascú. Si és aleatori de veritat, tots han de rondar el 25% (2.500). Cap número "màgic", cap trampa.</p>
+      <div class="row-btns">
+        <button class="btn-ghost" id="testBtn">Executar 10.000 sorteigs</button>
+      </div>
+      <div id="testResult" class="hidden" style="margin-top:16px"></div>
+    </section>
+
+    <p style="margin:22px 0 0;text-align:center"><a class="nav-link" href="#" id="backBottom">← Tornar als partits</a></p>
+  </div>
 
 </div>
 
@@ -882,14 +903,40 @@ function updateClasicBox(){
 // or a paused database can never lead to the saved draw being overwritten.
 const REGULAR_LOCKED = true;
 function isLocked(){ return mode==='regular' && REGULAR_LOCKED; }
+// Two views in one page: #bases shows the rules and draw tools; anything else, the day-to-day view
+function route(){
+  const bases = location.hash==='#bases';
+  document.getElementById('viewMain').hidden = bases;
+  document.getElementById('viewBases').hidden = !bases;
+  document.getElementById('toBases').style.visibility = bases ? 'hidden' : '';
+  const bm=document.getElementById('basesMode'); if(bm) bm.textContent = MODE_LABEL[mode];
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route);
+['backTop','backBottom'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{
+  e.preventDefault();
+  history.pushState('', document.title, location.pathname + location.search);
+  route();
+}));
+
+// Main view: when the current phase hasn't been drawn yet, offer the draw right there
+function updatePending(){
+  const el=document.getElementById('pendingDraw');
+  if(!el) return;
+  const show = cloudReady && !isLocked() && !hasSavedDraw[mode];
+  el.classList.toggle('hidden', !show);
+  document.getElementById('pendingText').textContent =
+    `Encara no s'ha fet el sorteig de ${mode==='champions'?'les eliminatòries de Champions':mode==='copa'?'les eliminatòries de Copa':'la fase regular'}.`;
+  const bm=document.getElementById('basesMode'); if(bm) bm.textContent = MODE_LABEL[mode];
+}
+
 function updateLockUI(){
   const locked=isLocked();
   ['drawBtn','wipeBtn','resetBtn'].forEach(id=>{ const b=document.getElementById(id); if(b) b.style.display = locked?'none':''; });
   const n=document.getElementById('regularLockNote');
   if(n) n.classList.toggle('hidden', !locked);
   // with the regular draw closed, the participants/order block has nothing left to do
-  const pc=document.getElementById('participantsCard');
-  if(pc) pc.style.display = locked ? 'none' : '';
+  updatePending();
 }
 
 async function draw(askConfirm){
@@ -964,6 +1011,7 @@ async function saveDraw(assign){
   const { error } = await sb.from('sorteig_resultat').upsert({ id:MODE_ROW[mode], data: payload, creat_el: new Date().toISOString() });
   if(error){ setSyncStatus('sync-off','Error guardant: '+error.message); return; }
   hasSavedDraw[mode] = true;
+  updatePending();
   if(mode==='regular') rmWinners = findRmWinners(originalAssign||assign); // Madrid from the ORIGINAL draw
   document.getElementById('drawBtn').textContent = 'Fer un sorteig NOU (sobreescriu l\'actual)';
   setSyncStatus('sync-ok',`Guardat "${MODE_LABEL[mode]}" al núvol — visible pels 4 des de qualsevol dispositiu`);
@@ -993,6 +1041,7 @@ async function loadSavedDraw(){
     document.getElementById('balanceSection').classList.add('hidden');
     document.getElementById('drawBtn').textContent = 'Sortejar ordre i repartir';
     hasSavedDraw[mode]=false;
+    updatePending();
     setBlockPanel(true); // no draw yet → show restrictions so they can be set
     lockBlocks(false);
     return;
@@ -1026,6 +1075,7 @@ async function loadSavedDraw(){
   ['lg0','lg1','lg2','lg3'].forEach((id,i)=>document.getElementById(id).textContent=names[i]);
   render(assign, false);
   hasSavedDraw[mode] = true;
+  updatePending();
   document.getElementById('drawBtn').textContent = 'Fer un sorteig NOU (sobreescriu l\'actual)';
   const when = new Date(payload.savedAt).toLocaleString('ca-ES');
   setSyncStatus('sync-ok', `Sorteig de "${MODE_LABEL[mode]}" carregat · fet el ${when}`);
@@ -1061,6 +1111,7 @@ document.getElementById('wipeBtn').addEventListener('click',async ()=>{
   if(error){ setSyncStatus('sync-off','Error esborrant: '+error.message); return; }
   // reset local state for this mode
   originalAssign=null; currentAssign=null; hasSavedDraw[mode]=false;
+  updatePending();
   if(mode==='regular') rmWinners=null;
   document.getElementById('orderZone').classList.add('hidden');
   document.getElementById('tableSection').classList.add('hidden');
@@ -1091,6 +1142,8 @@ document.getElementById('blockToggle').addEventListener('click',()=>{
   setBlockPanel(!open);
 });
 
+document.getElementById('drawNowBtn').addEventListener('click',()=>draw(true));
+route();
 loadSavedDraw();
 
 
