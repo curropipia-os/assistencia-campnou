@@ -142,6 +142,8 @@
   .m-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
   .m-name{font-weight:700;font-size:17px;line-height:1.25}
   .m-sub{font-size:14px;color:var(--muted)}
+  .m-val{font-weight:700;font-size:15px;color:var(--blau);font-variant-numeric:tabular-nums;margin-top:2px}
+  .m.played .m-val{color:var(--muted)}
   .tag{font-size:13px;font-weight:600;white-space:nowrap;border-radius:2px;padding:2px 7px;background:var(--or);color:var(--ink)}
   .tag.plain{background:none;color:var(--muted);padding:2px 0;display:inline-flex;align-items:center;gap:4px}
   .m-seats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
@@ -713,7 +715,7 @@ function renderTable(){
     row.innerHTML=`
       <div class="m-date"><b>${d?d.getUTCDate():'–'}</b>${d?MESOS_CURT[d.getUTCMonth()]:''}</div>
       <div class="m-body">
-        <div><div class="m-top"><span class="m-name">${m.part}</span>${tag}</div><div class="m-sub">${sub}</div></div>
+        <div><div class="m-top"><span class="m-name">${m.part}</span>${tag}</div><div class="m-sub">${sub}</div><div class="m-val">${eur(m.preu)}</div></div>
         ${semisPending
           ? `<div style="margin-top:10px"><button class="btn-primary semis-btn" data-match="${i}">Sortejar semis</button><div class="seat-n">Quan es confirmin. Sorteig entre els 4.</div></div>`
           : `<div class="m-seats"><div>${seatSelect(i,1,a.s1, changed&&orig?orig.s1:undefined, a.v1)}</div><div>${seatSelect(i,2,a.s2, changed&&orig?orig.s2:undefined, a.v2)}</div></div>`}
