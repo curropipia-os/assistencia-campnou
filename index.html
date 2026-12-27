@@ -146,6 +146,9 @@
   .nav-link:hover{text-decoration:underline}
   .view-title{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:22px 0 4px}
   .pending.hidden{display:none}
+  .money-sum{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .money-btn{text-decoration:none;display:inline-block;color:var(--blau);font-size:13.5px;font-weight:700;padding:9px 14px;border:1.5px solid var(--line);border-radius:9px;background:#fff}
+  .money-btn:hover{border-color:var(--blau)}
   .pending{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--or);background:#fdf3dd;border-radius:12px;font-size:14px}
   .sec-title{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:24px 0 10px}
   .mode-btn:hover{border-color:var(--sea-bright)}
@@ -227,11 +230,14 @@
       <button class="btn-primary" id="drawNowBtn">Fer-lo ara</button>
     </div>
 
-    <section id="balanceSection" class="hidden">
-      <div class="sec-title">El tresorer et torna</div>
-      <div id="treasuryLine" class="treasury"></div>
-      <div class="balance" id="balanceCards"></div>
+    <section id="moneySummary" class="money-sum" style="margin-top:18px">
+      <div>
+        <div class="bpay-l">A final de temporada, el tresorer ha de tornar</div>
+        <div class="bpay" id="seasonTotal">—</div>
+      </div>
+      <a class="btn-ghost money-btn" href="#diners">Veure detall →</a>
     </section>
+    <span id="balanceSection" hidden></span>
 
     <section id="tableSection" class="card hidden" style="margin-top:22px">
       <div class="step-label">Partits</div>
@@ -260,6 +266,16 @@
     </section>
 
     <p style="margin:22px 0 0;text-align:center"><a class="nav-link" href="#bases">Bases i normes del sorteig →</a></p>
+  </div>
+
+  <!-- ===================== SECOND LEVEL: money detail ===================== -->
+  <div id="viewDiners" hidden>
+    <a class="nav-link back-link" href="#" style="display:inline-block;margin-top:18px">← Tornar als partits</a>
+    <div class="view-title">Diners que torna el tresorer</div>
+    <p class="hint" style="margin-top:0">Total de la temporada (fase regular, Champions i Copa). Cadascú va posar 499,50 €; el tresorer li torna els 7 € de soci sobrant i la seva part de les vendes.</p>
+    <div id="treasuryLine" class="treasury" style="margin-top:14px"></div>
+    <div class="balance" id="balanceCards"></div>
+    <p style="margin:22px 0 0;text-align:center"><a class="nav-link back-link" href="#">← Tornar als partits</a></p>
   </div>
 
   <!-- ===================== SECOND LEVEL: rules and draw ===================== -->
@@ -838,47 +854,9 @@ function renderBalance(){
     att.forEach(p=>chN[p]++);
   });
   const anyCh = currentAssign.some(a=>MATCHES[a.idx].comp==='Champions');
-  // "Part fixa" = what everyone pays equally: membership card + share of unassigned seats (J1 Athletic)
-  const openDet = (()=>{ try{ return JSON.parse(localStorage.getItem('balDetOpen')||'[]'); }catch(e){ return []; } })();
-  const cards=document.getElementById('balanceCards');
-  cards.innerHTML='';
-  stat.forEach((s,i)=>{
-    // the card money left over belongs to the season: only the regular phase carries it
-    const socBack = mode==='regular' ? SOCI_SOBRANT : 0;
-    const back = socBack + sales[i];        // what the treasurer returns (for this phase)
-    const cost = PAGAT - back;              // what the season ends up costing
-    const nTxt = s.seats>s.matches ? `${s.matches} partits (${s.seats} seients)` : `${s.matches} ${s.matches===1?'partit':'partits'}`;
-    const chTxt = anyCh ? ` · ${chN[i]} Champions` : '';
-    const row=(label,val)=>`<div class="bstat"><span>${label}</span><span class="v">${eur(val)}</span></div>`;
-    const d=document.createElement('div');
-    d.className='bcard p'+i;
-    d.innerHTML=`
-      <div class="bname">${names[i]}</div>
-      <div class="bpay-l">${mode==='regular'?'El tresorer et torna':"D'aquesta fase, el tresorer et torna"}</div>
-      <div class="bpay">${eur(back)}</div>
-      <div class="bsub">${mode==='regular'?`Et surt per ${eur(cost)} · `:''}${nTxt}${chTxt}</div>
-      <details class="bdet" data-p="${i}" ${openDet.includes(i)?'open':''}>
-        <summary>Veure detall</summary>
-        ${socBack>0?row('Soci sobrant', socBack):''}
-        ${recov[i]>0.004?row(`El teu seient venut (${salesN[i]})`, recov[i]):''}
-        ${shared[i]>0.004?row('Part comuna de vendes', shared[i]):''}
-        <div class="bstat btotal"><span>Et torna</span><span class="v">${eur(back)}</span></div>
-      </details>`;
-    d.querySelector('details').addEventListener('toggle',e=>{
-      try{
-        const cur=new Set(JSON.parse(localStorage.getItem('balDetOpen')||'[]'));
-        e.target.open?cur.add(i):cur.delete(i);
-        localStorage.setItem('balDetOpen',JSON.stringify([...cur]));
-      }catch(err){}
-    });
-    cards.appendChild(d);
-  });
-  const tl=document.getElementById('treasuryLine');
-  if(tl){
-    const pot = (mode==='regular' ? 4*SOCI_SOBRANT : 0) + sales.reduce((t,x)=>t+x,0);
-    const lbl = mode==='regular' ? "Al compte del tresorer hi ha d'haver (fase regular)" : "Vendes d'aquesta fase al compte del tresorer";
-    tl.innerHTML=`<span>${lbl}</span><b>${eur(pot)}</b>`;
-  }
+  // money is shown for the whole season (all three phases), see renderSeason()
+  seasonRows[mode] = currentAssign || [];
+  renderSeason();
   // the bar judges the ORIGINAL draw only: later swaps and deals between members don't move it
   const vals = originalAssign ? origVal : stat.map(s=>s.val);
   const dev=Math.max(...vals)-Math.min(...vals);
@@ -917,15 +895,17 @@ const REGULAR_LOCKED = true;
 function isLocked(){ return mode==='regular' && REGULAR_LOCKED; }
 // Two views in one page: #bases shows the rules and draw tools; anything else, the day-to-day view
 function route(){
-  const bases = location.hash==='#bases';
-  document.getElementById('viewMain').hidden = bases;
-  document.getElementById('viewBases').hidden = !bases;
-  document.getElementById('toBases').style.visibility = bases ? 'hidden' : '';
+  const h = location.hash;
+  const view = h==='#bases' ? 'bases' : h==='#diners' ? 'diners' : 'main';
+  document.getElementById('viewMain').hidden = view!=='main';
+  document.getElementById('viewBases').hidden = view!=='bases';
+  document.getElementById('viewDiners').hidden = view!=='diners';
+  document.getElementById('toBases').style.visibility = view==='main' ? '' : 'hidden';
   const bm=document.getElementById('basesMode'); if(bm) bm.textContent = MODE_LABEL[mode];
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange', route);
-['backTop','backBottom'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{
+document.querySelectorAll('#backTop,#backBottom,.back-link').forEach(el=>el.addEventListener('click',e=>{
   e.preventDefault();
   history.pushState('', document.title, location.pathname + location.search);
   route();
@@ -940,6 +920,73 @@ function updatePending(){
   document.getElementById('pendingText').textContent =
     `Encara no s'ha fet el sorteig de ${mode==='champions'?'les eliminatòries de Champions':mode==='copa'?'les eliminatòries de Copa':'la fase regular'}.`;
   const bm=document.getElementById('basesMode'); if(bm) bm.textContent = MODE_LABEL[mode];
+}
+
+// ---- Season money: what the treasurer returns, across regular + Champions + Copa ----
+const seasonRows = {regular:null, champions:null, copa:null};
+async function loadSeason(){
+  if(!cloudReady) return;
+  for(const m of ['regular','champions','copa']){
+    if(m===mode && currentAssign){ seasonRows[m]=currentAssign; continue; }
+    const { data } = await sb.from('sorteig_resultat').select('data').eq('id',MODE_ROW[m]).maybeSingle();
+    const a = data && data.data && data.data.assign;
+    seasonRows[m] = a ? a.map(x=>({idx:x.idx, s1:x.s1, s2:x.s2,
+      v1: typeof x.v1==='number'?x.v1:null, v2: typeof x.v2==='number'?x.v2:null})) : [];
+  }
+  renderSeason();
+}
+function renderSeason(){
+  const nm = (names && names.length===4) ? names : [0,1,2,3].map(i=>document.getElementById('n'+i).value.trim()||('Persona '+(i+1)));
+  const all = [].concat(...Object.values(seasonRows).map(r=>r||[]));
+  const seats=[0,0,0,0], matches=[0,0,0,0], chN=[0,0,0,0];
+  const sales=[0,0,0,0], salesN=[0,0,0,0], recov=[0,0,0,0], shared=[0,0,0,0];
+  all.forEach(a=>{
+    const m=MATCHES[a.idx]; if(!m) return;
+    [a.s1,a.s2].forEach(p=>{ if(p>=0) seats[p]++; });
+    const att=new Set([a.s1,a.s2].filter(x=>x>=0));
+    att.forEach(p=>{ matches[p]++; if(m.comp==='Champions') chN[p]++; });
+    [[a.s1,a.v1],[a.s2,a.v2]].forEach(([p,v])=>{
+      if(typeof v!=='number' || v<=0) return;
+      const part=saleSplit(p, m.preu, v);
+      if(p>=0){
+        salesN[p]++;
+        const rec=Math.min(v,m.preu/2);
+        recov[p]+=rec;
+        for(let q=0;q<4;q++) shared[q]+= part[q] - (q===p?rec:0);
+      } else {
+        for(let q=0;q<4;q++) shared[q]+=part[q];
+      }
+      for(let q=0;q<4;q++) sales[q]+=part[q];
+    });
+  });
+  const total = 4*SOCI_SOBRANT + sales.reduce((t,x)=>t+x,0);
+  const st=document.getElementById('seasonTotal'); if(st) st.textContent = eur(total);
+  const tl=document.getElementById('treasuryLine');
+  if(tl) tl.innerHTML=`<span>Al compte del tresorer hi ha d'haver</span><b>${eur(total)}</b>`;
+  const cards=document.getElementById('balanceCards');
+  if(!cards) return;
+  cards.innerHTML='';
+  const row=(label,val)=>`<div class="bstat"><span>${label}</span><span class="v">${eur(val)}</span></div>`;
+  [0,1,2,3].forEach(i=>{
+    const back = SOCI_SOBRANT + sales[i];
+    const cost = PAGAT - back;
+    const nTxt = seats[i]>matches[i] ? `${matches[i]} partits (${seats[i]} seients)` : `${matches[i]} ${matches[i]===1?'partit':'partits'}`;
+    const d=document.createElement('div');
+    d.className='bcard p'+i;
+    d.innerHTML=`
+      <div class="bname">${nm[i]}</div>
+      <div class="bpay-l">El tresorer et torna</div>
+      <div class="bpay">${eur(back)}</div>
+      <div class="bsub">Et surt per ${eur(cost)} · ${nTxt} · ${chN[i]} Champions</div>
+      <details class="bdet">
+        <summary>Veure detall</summary>
+        ${row('Soci sobrant', SOCI_SOBRANT)}
+        ${recov[i]>0.004?row(`El teu seient venut (${salesN[i]})`, recov[i]):''}
+        ${shared[i]>0.004?row('Part comuna de vendes', shared[i]):''}
+        <div class="bstat btotal"><span>Et torna</span><span class="v">${eur(back)}</span></div>
+      </details>`;
+    cards.appendChild(d);
+  });
 }
 
 function updateLockUI(){
@@ -1056,6 +1103,9 @@ async function loadSavedDraw(){
     updatePending();
     setBlockPanel(true); // no draw yet → show restrictions so they can be set
     lockBlocks(false);
+    currentAssign = null;
+    seasonRows[mode] = [];
+    loadSeason();
     return;
   }
   const payload=data.data;
@@ -1091,6 +1141,7 @@ async function loadSavedDraw(){
   document.getElementById('drawBtn').textContent = 'Fer un sorteig NOU (sobreescriu l\'actual)';
   const when = new Date(payload.savedAt).toLocaleString('ca-ES');
   setSyncStatus('sync-ok', `Sorteig de "${MODE_LABEL[mode]}" carregat · fet el ${when}`);
+  loadSeason();
 }
 
 // Mode selector wiring
