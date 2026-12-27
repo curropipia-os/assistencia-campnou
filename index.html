@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sorteig Abonaments · FC Barcelona 2026-27</title>
+<title>Els nostres abonaments · 2026-27</title>
 <!--
   ============================================================
   CONFIGURACIÓ DE SUPABASE (per guardar el sorteig al núvol)
@@ -33,256 +33,233 @@
   ============================================================
 -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* ===== UI KIT ===== */
   :root{
-    --blau:#004D98;
-    --grana:#A50044;
-    --or:#EDBB00;
-    --ink:#0e1116;
-    --paper:#faf8f5;
-    --line:#e4ddd3;
-    --muted:#7c7266;
-    --p1:#004D98;
-    --p2:#A50044;
-    --p3:#1a7a4c;
-    --p4:#c26a00;
+    --blau:#1E3C73; --grana:#AF1A3B; --or:#BCB096; --or-clar:#F6F3EC;
+    --ink:#14213D; --muted:#59637A; --ink-soft:#59637A; --sand:#7A6A45; --sea-bright:#1E3C73;
+    --paper:#F3F4F7; --white:#fff; --line:#D9DDE6; --line-2:#B9C0CF;
+    --ok:#1A7A4C; --ok-bg:#E8F4EE;
+    --p1:#1E3C73; --p2:#AF1A3B; --p3:#1A7A4C; --p4:#B86200;
+    --r:4px;
+    --f:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --fc:'Barlow Condensed','Arial Narrow',var(--f);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
-    background:var(--paper);
-    color:var(--ink);
-    line-height:1.5;
-    padding:0 0 60px;
-  }
-  .band{height:6px;background:linear-gradient(90deg,var(--blau) 0 50%,var(--grana) 50% 100%)}
-  header{padding:26px 22px 20px;border-bottom:1px solid var(--line);background:#fff}
-  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--grana);font-weight:700}
-  h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
-  h1 span{color:var(--blau)}
-  .sub{color:var(--muted);font-size:14px;margin-top:6px;max-width:620px}
-  .wrap{max-width:860px;margin:0 auto;padding:0 22px}
-  section{margin-top:26px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
-  .step-label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
-  .step-num{background:var(--blau);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
-  .names{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-  .names input{padding:11px 12px;border:1.5px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit;width:100%;transition:border-color .15s}
-  .names input:focus{outline:none;border-color:var(--blau)}
-  .row-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-  button{font-family:inherit;font-size:14px;font-weight:600;padding:11px 18px;border-radius:9px;border:none;cursor:pointer;transition:transform .1s,box-shadow .15s}
-  button:active{transform:translateY(1px)}
-  .btn-primary{background:var(--grana);color:#fff}
-  .btn-primary:hover{box-shadow:0 4px 14px rgba(165,0,68,.28)}
-  .btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
-  .btn-ghost:hover{border-color:var(--muted)}
-  .btn-primary:disabled{background:#c9c2b8;cursor:not-allowed;box-shadow:none}
-  .order-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
-  .chip{padding:7px 13px;border-radius:20px;font-weight:700;font-size:14px;color:#fff;display:flex;align-items:center;gap:7px}
-  .chip .n{background:rgba(255,255,255,.28);width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
-  .arrow{color:var(--muted);font-weight:700}
-  .clasic-box{margin-top:14px;padding:14px 16px;background:#fff7e6;border:1px solid var(--or);border-radius:10px;font-size:14px}
-  .clasic-box b{color:var(--grana)}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
-  th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
-  td.preu{font-variant-numeric:tabular-nums;color:var(--muted)}
-  .seat{display:inline-block;padding:3px 9px;border-radius:6px;font-size:12.5px;font-weight:700;color:#fff}
-  .cat-pill{font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600}
-  .cat-vermell{background:#fbe0e5;color:#9c1032}
-  .cat-taronja{background:#fdf0d5;color:#8a5a00}
-  .cat-blau{background:#e0ecf7;color:#0a4a86}
-  .cat-groc{background:#f4f1d8;color:#6d6410}
-  .cat-champions{background:#e6e0f5;color:#4a2e86}
-  .cat-copa{background:#e4e6e8;color:#43474d}
-  .balance{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:4px}
-  .bcard{border:1px solid var(--line);border-radius:12px;padding:14px;position:relative;overflow:hidden}
-  .bcard::before{content:'';position:absolute;top:0;left:0;width:5px;height:100%}
-  .bcard.p0::before{background:var(--p1)}.bcard.p1::before{background:var(--p2)}
-  .bcard.p2::before{background:var(--p3)}.bcard.p3::before{background:var(--p4)}
-  .bname{font-weight:800;font-size:15px;margin-bottom:8px}
-  .bstat{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
-  .bstat .v{font-weight:700;font-variant-numeric:tabular-nums}
-  .btotal{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-size:15px}
-  .bstat .v{white-space:nowrap}
-  .treasury{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:14px}
-  .treasury b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .bpay-l{font-size:12px;color:var(--muted);margin-top:2px}
-  .bpay{font-size:26px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2}
-  .bsub{font-size:12.5px;color:var(--muted);margin:3px 0 10px}
-  .bdet summary{font-size:12.5px;font-weight:600;color:var(--blau);cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px}
-  .bdet summary::-webkit-details-marker{display:none}
-  .bdet summary::after{content:'▾';font-size:11px;transition:transform .15s}
-  .bdet[open] summary::after{transform:rotate(180deg)}
-  .bdet[open] summary{margin-bottom:6px}
-  .bdet .bstat{font-size:12.5px;gap:8px}
-  .bdet .bstat span:first-child{color:var(--muted)}
-  #balanceCards{align-items:start}
-  .bdet .btotal span:first-child{color:var(--ink);font-weight:700}
-  .devbar{margin-top:16px;padding:14px 16px;border-radius:10px;font-size:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-  .dev-good{background:#e5f4ec;border:1px solid #52a878}
-  .dev-mid{background:#fdf3dd;border:1px solid var(--or)}
-  .dev-bad{background:#fbe6e9;border:1px solid var(--grana)}
-  .dev-val{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
-  .hidden{display:none}
-  code{background:#f0ece5;padding:1px 6px;border-radius:4px;font-size:13px}
-  .test-row{display:flex;align-items:center;gap:12px;margin:9px 0}
-  .test-name{width:80px;font-weight:700;font-size:13px}
-  .test-track{flex:1;background:#f0ece5;border-radius:6px;height:26px;position:relative;overflow:hidden}
-  .test-fill{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;transition:width .6s ease}
-  .test-ideal{position:absolute;top:0;bottom:0;left:25%;width:2px;background:var(--ink);opacity:.45}
-  .test-verdict{margin-top:14px;padding:12px 15px;border-radius:9px;font-size:14px;font-weight:600;background:#e5f4ec;border:1px solid #52a878}
-  .test-note{font-size:12px;color:var(--muted);margin-top:6px}
-  .sync-status{margin-top:12px;font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:8px;display:inline-flex;align-items:center;gap:7px}
-  .sync-ok{background:#e5f4ec;color:#1a7a4c;border:1px solid #52a878}
-  .sync-wait{background:#fdf3dd;color:#8a5a00;border:1px solid var(--or)}
-  .sync-off{background:#fbe6e9;color:var(--grana);border:1px solid var(--grana)}
-  .sync-dot{width:8px;height:8px;border-radius:50%;background:currentColor}
-  .mode-select{display:flex;gap:6px;flex-wrap:wrap}
-  .mode-btn{padding:8px 14px;border:1.5px solid var(--line);border-radius:99px;background:#fff;transition:.15s;font-size:13.5px}
-  .mode-btn b{font-size:13.5px}
-  .head-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-  .nav-link{font-size:13.5px;font-weight:700;color:var(--blau);text-decoration:none;white-space:nowrap;padding:6px 0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:var(--f);font-size:16px;background:var(--paper);color:var(--ink);line-height:1.45;padding-bottom:48px}
+  [hidden],.hidden{display:none!important}
+  a{color:var(--blau)}
+  :focus-visible{outline:3px solid var(--or);outline-offset:2px}
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px}
+  section{margin-top:20px}
+
+  /* header */
+  header{background:var(--blau);color:#fff;padding:16px 0 20px}
+  .head-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:32px;margin-bottom:12px;font-size:14px;font-weight:600}
+  .season{color:#DDD5C3}
+  header .nav-link{color:#fff}
+  h1{font-family:var(--fc);font-weight:700;font-size:clamp(34px,10vw,56px);line-height:1;text-transform:uppercase;letter-spacing:.005em;text-wrap:balance}
+  .stripes{height:6px;background:linear-gradient(90deg,var(--grana) 0 20%,var(--blau) 20% 40%,var(--grana) 40% 60%,var(--blau) 60% 80%,var(--grana) 80%)}
+  .nav-link{font-weight:600;text-decoration:none;white-space:nowrap;display:inline-block;padding:6px 0}
   .nav-link:hover{text-decoration:underline}
-  .view-title{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:22px 0 4px}
-  .pending.hidden{display:none}
-  .money-sum{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-  .money-btn{text-decoration:none;display:inline-block;color:var(--blau);font-size:13.5px;font-weight:700;padding:9px 14px;border:1.5px solid var(--line);border-radius:9px;background:#fff}
-  .money-btn:hover{border-color:var(--blau)}
-  .pending{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--or);background:#fdf3dd;border-radius:12px;font-size:14px}
-  .sec-title{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:24px 0 10px}
-  .mode-btn:hover{border-color:var(--sea-bright)}
-  .mode-btn.on{border-color:var(--grana);background:#fdf0f3;box-shadow:0 0 0 1px var(--grana) inset}
-  .seat-static{display:inline-block;padding:5px 10px;border:1px solid var(--line);border-radius:7px;font-size:13px;font-weight:700;background:#f6f3ee;min-width:72px}
-  .seat-select{padding:5px 8px;border:1px solid var(--line);border-radius:7px;font-size:13px;font-weight:700;background:#fff;cursor:pointer;font-family:inherit;max-width:110px}
-  .seat-select:focus{outline:2px solid var(--sea-bright);outline-offset:-1px}
-  .collapse-btn{font-size:11px;font-weight:700;color:var(--ink-soft);border:1px solid var(--line);border-radius:99px;padding:4px 11px;background:#fff;letter-spacing:.02em}
-  .collapse-btn:hover{border-color:var(--sea-bright);color:var(--ink)}
+  .foot{margin-top:24px;text-align:center;font-size:14px;color:var(--muted)}
+
+  /* phase tabs */
+  .tabs{background:#fff;border-bottom:1px solid var(--line)}
+  .mode-select{display:flex;gap:22px}
+  .mode-btn{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:13px 0 10px;color:var(--muted);font-size:16px;font-weight:600}
+  .mode-btn:hover{color:var(--ink)}
+  .mode-btn.on{color:var(--grana);border-color:var(--grana)}
+
+  /* buttons and fields */
+  button{font-family:inherit;font-size:15px;font-weight:700;padding:11px 16px;border-radius:var(--r);border:1px solid transparent;cursor:pointer}
+  .btn-primary{background:var(--grana);color:#fff}
+  .btn-primary:hover{background:#8F1430}
+  .btn-ghost{background:#fff;color:var(--blau);border:1px solid var(--blau)}
+  .btn-ghost:hover{background:var(--paper)}
+  a.btn-ghost{display:inline-block;text-decoration:none;font-size:15px;font-weight:700;padding:10px 16px;border-radius:var(--r);white-space:nowrap}
+  .row-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .collapse-btn{font-size:14px;white-space:nowrap;font-family:var(--f);color:var(--blau);background:none;padding:6px 0}
+  .names{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .names input{padding:10px 12px;border:1px solid var(--line-2);border-radius:var(--r);font:500 16px var(--f);width:100%;color:var(--ink)}
+
+  /* cards and titles */
+  .card,.money-sum,.treasury{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .t,.step-label,.rules h2{font-family:var(--fc);font-weight:700;font-size:26px;line-height:1.1;text-transform:uppercase;color:var(--blau);margin-bottom:10px}
+  #orderZone .step-label{font-size:21px;margin-top:20px}
+  .hint{font-size:14.5px;color:var(--muted);margin-top:8px;max-width:68ch}
+  .note,.clasic-box,.pending{background:var(--or-clar);border:1px solid var(--or);border-radius:var(--r);padding:12px 14px;font-size:14.5px;color:var(--ink)}
+  .clasic-box{margin-top:14px}
+  .pending{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .sync-status{font-size:14px;font-weight:600;padding:9px 12px;border-radius:var(--r);margin-top:12px;background:#fff;color:var(--ink);display:flex;align-items:center;gap:8px}
+  .sync-status.sync-ok,.sync-status.sync-wait{display:none}
+  .sync-off{color:var(--grana)}
+  .sync-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+
+  /* next match */
+  .next{background:var(--grana);color:#fff;border-radius:var(--r);padding:16px}
+  .next-when{font-size:15px;font-weight:600}
+  .next-name{font-family:var(--fc);font-weight:700;font-size:clamp(34px,10vw,48px);line-height:1;text-transform:uppercase;margin:6px 0 14px;text-wrap:balance}
+  .next-tbc{font-size:14.5px;margin:-8px 0 14px}
+  .next-seats{display:flex;gap:8px}
+  .next-seats span{flex:1;min-width:0;background:#fff;color:var(--ink);border-radius:var(--r);padding:9px 12px;font-weight:700;font-size:18px}
+  .next-seats small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+
+  /* money */
+  .money-sum{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap}
+  .money-sum>div{display:contents}
+  .money-sum .bpay-l{flex:0 0 100%}
+  .bpay-l{font-size:14.5px;color:var(--muted)}
+  .bpay{font-family:var(--fc);font-weight:700;font-size:36px;line-height:1.1;color:var(--blau);white-space:nowrap}
+  .treasury{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:16px 0 12px}
+  .treasury b{font-family:var(--fc);font-size:26px;color:var(--blau);white-space:nowrap}
+  .balance{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:start}
+  .bcard{background:#fff;border:1px solid var(--line);border-top:4px solid var(--c);padding:14px 16px}
+  .bcard.p0{--c:var(--p1)}.bcard.p1{--c:var(--p2)}.bcard.p2{--c:var(--p3)}.bcard.p3{--c:var(--p4)}
+  .bname{font-weight:700;font-size:18px;margin-bottom:4px}
+  .bcard .bpay{color:var(--ink)}
+  .bsub{font-size:14px;color:var(--muted);margin:2px 0 8px}
+  .bstat{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;padding:3px 0}
+  .bstat .v{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .btotal{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-weight:700}
+  .bdet summary{font-size:14.5px;font-weight:600;color:var(--blau);cursor:pointer;list-style:none;padding:4px 0}
+  .bdet summary::-webkit-details-marker{display:none}
+  .bdet summary::after{content:' ▾'}
+  .bdet[open] summary::after{content:' ▴'}
+
+  /* match list */
+  .mlist{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:12px}
+  .m{display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 12px;padding:14px;border-bottom:1px solid var(--line)}
+  .m:last-child{border-bottom:0}
+  .m.played,.m.empty{background:#FAFAFB}
+  .m-date{text-align:center;color:var(--blau);font-size:14px;line-height:1.2}
+  .m-date b{display:block;font-family:var(--fc);font-size:30px;line-height:1}
+  .m.played .m-date{color:var(--muted)}
+  .m-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .m-name{font-weight:700;font-size:17px;line-height:1.25}
+  .m-sub{font-size:14px;color:var(--muted)}
+  .tag{font-size:13px;font-weight:600;white-space:nowrap;border-radius:2px;padding:2px 7px;background:var(--or);color:var(--ink)}
+  .tag.plain{background:none;color:var(--muted);padding:2px 0;display:inline-flex;align-items:center;gap:4px}
+  .m-seats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+  .seat-select{width:100%;height:42px;border:1px solid var(--line-2);border-left:4px solid var(--line-2);border-radius:var(--r);background:#fff;color:var(--ink);font:600 16px var(--f);padding:0 6px;cursor:pointer}
+  .seat-select:disabled{color:var(--ink)}
+  .seat-n{font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.35}
+  .seat-n.ok{color:var(--ok)}
+  .sold-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:14px;color:var(--muted);min-height:30px}
+  .sold-lbl{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:500;padding:4px 0}
+  .sold-lbl input{accent-color:var(--ok);width:17px;height:17px}
+  .sold-price{width:70px;padding:4px 6px;border:1px solid var(--ok);border-radius:var(--r);font:700 16px var(--f);color:var(--ok);text-align:right}
+  .sold-on{color:var(--ok)}
+  @media(min-width:680px){
+    .m{grid-template-columns:56px minmax(0,1fr)}
+    .m-body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+    .m-body .m-seats{margin-top:0}
+    .card,.next{padding:20px}
+  }
+
+  /* tables, categories, draw */
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+  th{font-size:14px;color:var(--muted);font-weight:600}
+  td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   .cat-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .cat-count{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:8px;font-size:12.5px;font-weight:600;border:1px solid var(--line)}
-  .cat-count b{font-variant-numeric:tabular-nums;font-size:14px}
+  .cat-count{display:flex;align-items:center;gap:6px;font-size:14.5px;margin-right:6px}
+  .cat-pill{font-size:13px;padding:2px 8px;border-radius:2px;font-weight:600;white-space:nowrap}
+  .cat-vermell{background:#F8E1E6;color:#8F1430}
+  .cat-taronja{background:#FBEBD7;color:#7F4400}
+  .cat-blau{background:#E1E8F4;color:var(--blau)}
+  .cat-groc{background:#F5F0D3;color:#625A10}
+  .cat-champions{background:var(--or);color:var(--ink)}
+  .cat-copa{background:#E4E6EB;color:#3F475A}
+  .prices summary{font-weight:600;color:var(--blau);cursor:pointer;margin-top:14px}
+  .order-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chip{padding:7px 12px;border-radius:var(--r);font-weight:700;color:#fff;display:flex;gap:8px}
+  .arrow{color:var(--muted)}
   #blockTable td{text-align:center}
   #blockTable td:nth-child(2){text-align:left}
-  #blockTable input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:var(--grana)}
-  #blockTable tbody tr:hover{background:#faf6f0}
-  .blk-warn{color:var(--grana);font-size:11px;font-weight:700}
-  .cat-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-  .cat-box{border-radius:10px;padding:12px 14px;border:1px solid var(--line)}
-  .cat-box .big{font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-  .cat-box .lbl{font-size:12px;font-weight:700;margin-top:4px}
-  .cat-box .eur{font-size:11px;color:var(--muted);margin-top:2px}
-  .cb-vermell{background:#fbe0e5}.cb-vermell .big,.cb-vermell .lbl{color:#9c1032}
-  .cb-taronja{background:#fdf0d5}.cb-taronja .big,.cb-taronja .lbl{color:#8a5a00}
-  .cb-blau{background:#e0ecf7}.cb-blau .big,.cb-blau .lbl{color:#0a4a86}
-  .cb-groc{background:#f4f1d8}.cb-groc .big,.cb-groc .lbl{color:#6d6410}
-  .cb-champions{background:#e6e0f5}.cb-champions .big,.cb-champions .lbl{color:#4a2e86}
-  .cb-copa{background:#e4e6e8}.cb-copa .big,.cb-copa .lbl{color:#43474d}
-  .sold-row{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
-  .sold-lbl{display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-weight:600}
-  .sold-lbl input{accent-color:#1a7a4c;width:14px;height:14px;cursor:pointer}
-  .sold-price{width:62px;padding:3px 6px;border:1px solid #52a878;border-radius:6px;font-family:inherit;font-size:12px;font-weight:700;color:#1a7a4c;text-align:right}
-  .sold-price:focus{outline:2px solid #52a878;outline-offset:-1px}
-  .sold-on{color:#1a7a4c}
-  .rules{border-left:5px solid var(--grana)}
-  .rules h2{font-size:16px;font-weight:800;letter-spacing:-.01em;margin-bottom:10px}
-  .rules ol{padding-left:22px;font-size:14px;display:grid;gap:7px}
-  .rules li::marker{color:var(--grana);font-weight:800}
-  .hint{font-size:12.5px;color:var(--muted);margin-top:8px}
-  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
-  .legend span{display:flex;align-items:center;gap:5px}
-  .dot{width:11px;height:11px;border-radius:3px;display:inline-block}
-  @media(max-width:560px){
-    th.hide-m,td.hide-m{display:none}
-    h1{font-size:22px}
-  }
+  #blockTable input[type=checkbox]{width:18px;height:18px;accent-color:var(--grana)}
+  .devbar{padding:12px 14px;border-radius:var(--r);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .dev-good{background:var(--ok-bg);border:1px solid var(--ok)}
+  .dev-mid{background:var(--or-clar);border:1px solid var(--or)}
+  .dev-bad{background:#F8E1E6;border:1px solid var(--grana)}
+  .dev-val{font-weight:700}
+  code{background:var(--paper);padding:1px 5px;border-radius:2px;font-size:14px}
+  .test-row{display:flex;align-items:center;gap:12px;margin:9px 0}
+  .test-name{width:60px;font-weight:700;font-size:14.5px}
+  .test-track{flex:1;background:var(--paper);height:26px;position:relative}
+  .test-fill{height:100%;display:flex;align-items:center;padding-left:8px;color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+  .test-ideal{position:absolute;top:0;bottom:0;left:25%;width:2px;background:var(--ink)}
+  .test-verdict{margin-top:14px;padding:12px 14px;border-radius:var(--r);font-size:14.5px;font-weight:600;background:var(--ok-bg);border:1px solid var(--ok)}
+  .test-note{font-size:14px;color:var(--muted);margin-top:8px}
+  .rules ol{padding-left:22px;display:grid;gap:8px;max-width:68ch}
+  .rules li::marker{color:var(--grana);font-weight:700}
 </style>
 </head>
 <body>
-<div class="band"></div>
 <header>
   <div class="wrap">
     <div class="head-row">
-      <div>
-        <div class="eyebrow">Repartiment d'abonaments · 2 pases · 4 persones</div>
-        <h1>Sorteig <span>FC Barcelona</span> 2026-27</h1>
-      </div>
+      <span class="season" id="seasonLbl">Temporada 2026-27</span>
+      <a class="nav-link" href="#" id="backTop" hidden>← Tornar als partits</a>
       <a class="nav-link" href="#bases" id="toBases">Bases i normes →</a>
     </div>
-    <div id="syncStatus" class="sync-status sync-wait"><span class="sync-dot"></span>Connectant amb el núvol…</div>
+    <h1 id="pageTitle">Els nostres abonaments</h1>
+    <div id="syncStatus" class="sync-status sync-wait"></div>
   </div>
 </header>
+<div class="stripes"></div>
+<nav class="tabs" id="tabs" aria-label="Fase">
+  <div class="wrap mode-select" id="modeSelect">
+    <button class="mode-btn on" data-mode="regular">Fase regular</button>
+    <button class="mode-btn" data-mode="champions">Champions</button>
+    <button class="mode-btn" data-mode="copa">Copa</button>
+  </div>
+</nav>
 
 <div class="wrap">
 
   <!-- ===================== MAIN VIEW: day-to-day ===================== -->
   <div id="viewMain">
 
-    <section style="margin-top:20px">
-      <div class="mode-select" id="modeSelect">
-        <button class="mode-btn on" data-mode="regular"><b>Fase regular</b></button>
-        <button class="mode-btn" data-mode="champions"><b>Champions</b></button>
-        <button class="mode-btn" data-mode="copa"><b>Copa</b></button>
-      </div>
-    </section>
+    <section id="nextMatch" class="next hidden" style="margin-top:16px"></section>
 
-    <div id="pendingDraw" class="pending hidden" style="margin-top:16px">
+    <div id="pendingDraw" class="pending hidden">
       <span id="pendingText">Encara no s'ha fet el sorteig d'aquesta fase.</span>
       <button class="btn-primary" id="drawNowBtn">Fer-lo ara</button>
     </div>
 
-    <section id="moneySummary" class="money-sum" style="margin-top:18px">
+    <section id="moneySummary" class="money-sum" style="margin-top:12px">
       <div>
         <div class="bpay-l">A final de temporada, el tresorer ha de tornar</div>
         <div class="bpay" id="seasonTotal">—</div>
       </div>
-      <a class="btn-ghost money-btn" href="#diners">Veure detall →</a>
+      <a class="btn-ghost" href="#diners">Veure detall</a>
     </section>
     <span id="balanceSection" hidden></span>
 
-    <section id="tableSection" class="card hidden" style="margin-top:22px">
-      <div class="step-label">Partits</div>
-      <p class="hint" style="margin-top:0">Per cedir un seient, tria la persona al desplegable. Si una entrada s'ha venut a algú de fora del grup, marca <b>Venut</b> i escriu-hi el preu. Tot es desa sol per als 4. Dos dies després de cada partit, qui hi va anar queda fixat i ja no es pot canviar.</p>
-      <div class="legend">
-        <span><span class="dot" style="background:var(--p1)"></span><b id="lg0">P1</b></span>
-        <span><span class="dot" style="background:var(--p2)"></span><b id="lg1">P2</b></span>
-        <span><span class="dot" style="background:var(--p3)"></span><b id="lg2">P3</b></span>
-        <span><span class="dot" style="background:var(--p4)"></span><b id="lg3">P4</b></span>
-      </div>
-      <div style="overflow-x:auto;margin-top:12px">
-        <table id="matchTable">
-          <thead>
-            <tr>
-              <th>J</th>
-              <th>Partit</th>
-              <th class="hide-m">Categoria</th>
-              <th class="preu">Preu</th>
-              <th>Seient 1</th>
-              <th>Seient 2</th>
-            </tr>
-          </thead>
-          <tbody id="matchBody"></tbody>
-        </table>
-      </div>
+    <section id="tableSection" class="hidden" style="margin-top:26px">
+      <h2 class="t">Partits</h2>
+      <p class="hint" style="margin-top:0">Per cedir un seient, tria la persona al desplegable. Si l'entrada s'ha venut a algú de fora del grup, marca <b>Venut</b> i escriu-hi el preu. Dos dies després de cada partit, qui hi va anar queda fixat.</p>
+      <div id="matchBody" class="mlist"></div>
     </section>
 
-    <p style="margin:22px 0 0;text-align:center"><a class="nav-link" href="#bases">Bases i normes del sorteig →</a></p>
   </div>
 
   <!-- ===================== SECOND LEVEL: money detail ===================== -->
   <div id="viewDiners" hidden>
-    <a class="nav-link back-link" href="#" style="display:inline-block;margin-top:18px">← Tornar als partits</a>
-    <div class="view-title">Diners que torna el tresorer</div>
-    <p class="hint" style="margin-top:0">Total de la temporada (fase regular, Champions i Copa). Cadascú va posar 499,50 €; el tresorer li torna els 7 € de soci sobrant i la seva part de les vendes.</p>
-    <div id="treasuryLine" class="treasury" style="margin-top:14px"></div>
+    <p class="hint" style="margin-top:18px">Total de la temporada (fase regular, Champions i Copa). Cadascú va posar 499,50 €; el tresorer li torna els 7 € de soci sobrant i la seva part de les vendes.</p>
+    <div id="treasuryLine" class="treasury"></div>
     <div class="balance" id="balanceCards"></div>
-    <p style="margin:22px 0 0;text-align:center"><a class="nav-link back-link" href="#">← Tornar als partits</a></p>
+    <p class="foot"><a class="nav-link back-link" href="#">← Tornar als partits</a></p>
   </div>
 
   <!-- ===================== SECOND LEVEL: rules and draw ===================== -->
   <div id="viewBases" hidden>
-    <a class="nav-link" href="#" id="backTop" style="display:inline-block;margin-top:18px">← Tornar als partits</a>
-    <div class="view-title">Bases i normes del sorteig</div>
-    <p class="hint" style="margin-top:0">Fase que estàs mirant: <b id="basesMode">Fase regular</b>. Es canvia amb les pestanyes de la pàgina principal.</p>
+    <p class="hint" style="margin-top:18px">Fase que estàs mirant: <b id="basesMode">Fase regular</b>. Es canvia amb les pestanyes de la pàgina principal.</p>
 
     <section class="card rules" style="margin-top:18px">
       <h2>Quan algú no pot anar a un partit</h2>
@@ -305,7 +282,9 @@
       <div class="step-label">Partits de casa per categoria</div>
       <p class="hint" style="margin-top:0">El preu de cada partit es divideix entre els 2 seients i serveix perquè el sorteig reparteixi de manera equilibrada els partits bons i els fluixos.</p>
       <div class="cat-legend" id="catLegendMain" style="margin-top:12px"></div>
-      <div class="cat-legend" id="catLegend" style="display:none"></div>
+      <details class="prices"><summary>Veure el preu de cada partit</summary>
+        <table style="margin-top:8px"><thead><tr><th>Partit</th><th>Categoria</th><th style="text-align:right">Preu</th></tr></thead><tbody id="priceBody"></tbody></table>
+      </details>
     </section>
 
     <section class="card" id="participantsCard" style="margin-top:18px">
@@ -321,21 +300,21 @@
         <button class="btn-ghost" id="resetBtn">Reiniciar</button>
         <button class="btn-ghost" id="wipeBtn" style="color:var(--grana);border-color:var(--grana)">Esborrar aquest sorteig del núvol</button>
       </div>
-      <p id="regularLockNote" class="hint hidden" style="margin-top:12px;padding:10px 12px;background:#fdf3dd;border:1px solid var(--or);border-radius:8px;color:var(--ink)">🔒 El sorteig de la fase regular està tancat: no es pot tornar a fer ni esborrar.</p>
+      <p id="regularLockNote" class="note hidden" style="margin-top:14px">El sorteig de la fase regular està tancat: no es pot tornar a fer ni esborrar.</p>
       <div id="orderZone" class="hidden">
-        <div class="step-label" style="margin-top:20px">Ordre de tria sortejat</div>
+        <div class="step-label">Ordre de tria sortejat</div>
         <div class="order-chips" id="orderChips"></div>
         <div class="clasic-box" id="clasicBox"></div>
       </div>
     </section>
 
     <section class="card" style="margin-top:18px">
-      <div class="step-label" style="justify-content:space-between;display:flex;align-items:center">
+      <div class="step-label" style="justify-content:space-between;display:flex;align-items:center;gap:12px">
         <span>Restriccions de disponibilitat</span>
         <button id="blockToggle" class="collapse-btn" aria-expanded="true">Amaga ▲</button>
       </div>
       <div id="blockPanel">
-        <p id="blockLockNote" class="hint hidden" style="margin:0 0 10px;padding:10px 12px;background:#fdf3dd;border:1px solid var(--or);border-radius:8px;color:var(--ink)">🔒 Les restriccions només s'apliquen en fer el sorteig, i aquest ja està fet. Per canviar qui va a un partit, cediu el seient amb el desplegable de la taula de partits.</p>
+        <p id="blockLockNote" class="note hidden" style="margin-bottom:12px">Les restriccions només s'apliquen en fer el sorteig, i aquest ja està fet. Per canviar qui va a un partit, cediu el seient amb el desplegable de la llista de partits.</p>
         <p class="hint" style="margin-top:0">Marca qui <b>NO</b> pot anar a cada partit. El sorteig no li assignarà aquell partit. Deixa-ho en blanc si tothom pot anar-hi.</p>
         <div style="overflow-x:auto;margin-top:12px">
           <table id="blockTable">
@@ -369,10 +348,12 @@
       <div id="testResult" class="hidden" style="margin-top:16px"></div>
     </section>
 
-    <p style="margin:22px 0 0;text-align:center"><a class="nav-link" href="#" id="backBottom">← Tornar als partits</a></p>
+    <p class="foot"><a class="nav-link" href="#" id="backBottom">← Tornar als partits</a></p>
   </div>
 
 </div>
+
+<p class="foot wrap" id="syncFoot">Connectant amb el núvol…</p>
 
 <script>
 // ============================================================
@@ -394,6 +375,7 @@ function setSyncStatus(state, text){
   const el = document.getElementById('syncStatus');
   el.className = 'sync-status ' + state;
   el.innerHTML = '<span class="sync-dot"></span>' + text;
+  document.getElementById('syncFoot').textContent = state==='sync-off' ? '' : text; // problems show at the top
 }
 
 const MATCHES = [
@@ -457,6 +439,11 @@ function isPlayed(m){
   const k=dateKey(m);
   return isFinite(k) && Date.now() > k + PLAYED_MARGIN_MS;
 }
+const LOCK_SVG='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const MESOS_CURT=['gen.','febr.','març','abr.','maig','juny','jul.','ag.','set.','oct.','nov.','des.'];
+const MESOS=['de gener','de febrer','de març','d\'abril','de maig','de juny','de juliol','d\'agost','de setembre','d\'octubre','de novembre','de desembre'];
+const DIES=['dg.','dl.','dt.','dc.','dj.','dv.','ds.'];
+function matchDate(m){ const k=dateKey(m); return isFinite(k) ? new Date(k) : null; }
 const DISPLAY_ORDER = MATCHES.map((m,i)=>i)
   .sort((a,b)=> (dateKey(MATCHES[a])-dateKey(MATCHES[b])) || (a-b));
 const SOCI = 118; // 2 carnets x 236 € = 472 € / 4
@@ -511,11 +498,14 @@ function renderCatLegend(){
   });
   const order=['Vermell (Top)','Taronja (Mitjà-alt)','Blau (Mitjà)','Groc (Baix)','Champions','Copa'];
   const cls={'Vermell (Top)':'cat-vermell','Taronja (Mitjà-alt)':'cat-taronja','Blau (Mitjà)':'cat-blau','Groc (Baix)':'cat-groc','Champions':'cat-champions','Copa':'cat-copa'};
-  const el=document.getElementById('catLegend');
   const html=order.filter(k=>cats[k]).map(k=>
     `<span class="cat-count"><span class="cat-pill ${cls[k]}">${k}</span><b>${cats[k]}</b></span>`
   ).join('');
-  if(el) el.innerHTML=html;
+  const pool=new Set(matchesForMode(mode).map(m=>m.idx));
+  document.getElementById('priceBody').innerHTML=DISPLAY_ORDER.filter(i=>pool.has(i)).map(i=>{
+    const m=MATCHES[i];
+    return `<tr><td>${m.part}</td><td><span class="cat-pill ${catClass(m.cat)}">${m.cat}</span></td><td class="num">${eur(m.preu)}</td></tr>`;
+  }).join('');
   const elMain=document.getElementById('catLegendMain');
   if(elMain) elMain.innerHTML=html;
 }
@@ -655,17 +645,16 @@ function render(assign, isFreshDraw){
 
 // dropdown for a seat, marking manual changes. `orig` = original occupant of this seat (or undefined)
 function soldNote(matchIdx, current, sold){
-  const st='font-size:10.5px;margin-top:2px;line-height:1.35';
   if(current<0){
-    return `<div style="${st};color:var(--grana)">→ ${sold>0?eur(sold)+' ':''}repartits entre els 4${sold>0?' ('+eur(sold/4)+' c/u)':''}<br><span style="color:var(--muted)">Si l'ha venut algú, tria'l al desplegable</span></div>`;
+    return `<div class="seat-n">→ ${sold>0?eur(sold)+' ':''}repartits entre els 4${sold>0?' ('+eur(sold/4)+' c/u)':''}<br><span style="color:var(--muted)">Si l'ha venut algú, tria'l al desplegable</span></div>`;
   }
-  if(!(sold>0)) return `<div style="${st};color:var(--muted)">Escriu el preu de venda</div>`;
+  if(!(sold>0)) return `<div class="seat-n">Escriu el preu de venda</div>`;
   const cost=MATCHES[matchIdx].preu/2;
   if(sold<=cost){
-    return `<div style="${st};color:#1a7a4c">→ tot per a <b>${names[current]}</b> (no hi ha excedent)</div>`;
+    return `<div class="seat-n ok">→ tot per a <b>${names[current]}</b> (no hi ha excedent)</div>`;
   }
   const surplus=sold-cost;
-  return `<div style="${st};color:#1a7a4c">→ <b>${names[current]}</b> recupera ${eur(cost)}<br>→ excedent ${eur(surplus)}: ${eur(surplus/4)} per a cadascun dels 4</div>`;
+  return `<div class="seat-n ok">→ <b>${names[current]}</b> recupera ${eur(cost)}<br>→ excedent ${eur(surplus)}: ${eur(surplus/4)} per a cadascun dels 4</div>`;
 }
 
 function seatSelect(matchIdx, seatNum, current, orig, sold){
@@ -681,14 +670,14 @@ function seatSelect(matchIdx, seatNum, current, orig, sold){
   const border = current<0 ? 'var(--muted)' : COLORS[current];
   // played match (or J1): same look — a greyed, disabled dropdown that still shows who went
   const locked = fixedEmpty || played;
-  const sel = `<select class="seat-select" data-match="${matchIdx}" data-seat="${seatNum}" ${locked?`disabled title="${fixedEmpty?'Partit jugat abans del repartiment':'Partit jugat: ja no es pot canviar'}"`:''}
-            style="border-left:4px solid ${border}${locked?';opacity:.55;cursor:not-allowed':''}">${opts}</select>`;
-  if(fixedEmpty) return sel + `<div style="font-size:10.5px;color:var(--muted);margin-top:3px">Jugat abans del repartiment</div>`;
+  const sel = `<select class="seat-select" data-match="${matchIdx}" data-seat="${seatNum}" aria-label="Seient ${seatNum}, ${m.part}" ${locked?`disabled title="${fixedEmpty?'Partit jugat abans del repartiment':'Partit jugat: ja no es pot canviar'}"`:''}
+            style="border-left-color:${border}${locked?';opacity:.55;cursor:not-allowed':''}">${opts}</select>`;
+  if(fixedEmpty) return sel + `<div class="seat-n">Jugat abans del repartiment</div>`;
   // note the original attendee when this seat has changed
   let note='';
   if(orig!==undefined && orig!==current){
     const origName = orig<0 ? 'Ningú' : names[orig];
-    note = `<div style="font-size:10.5px;color:var(--muted);margin-top:3px">abans: <b style="color:${orig<0?'var(--muted)':COLORS[orig]}">${origName}</b></div>`;
+    note = `<div class="seat-n">abans: <b style="color:${orig<0?'var(--muted)':COLORS[orig]}">${origName}</b></div>`;
   }
   const isSold = typeof sold==='number';
   const soldHtml = `<div class="sold-row ${isSold?'sold-on':''}">
@@ -712,21 +701,24 @@ function renderTable(){
     const changed = orig && (
       [a.s1,a.s2].sort().join('-') !== [orig.s1,orig.s2].sort().join('-')
     );
-    const tr=document.createElement('tr');
     const unassigned = a.s1<0 && a.s2<0;
     const semisPending = unassigned && m.comp==='Champions' && m.part==='Semis';
-    if(changed) tr.style.background='#fff8e8';
-    if(unassigned) tr.style.background='#f0eee9';
-    tr.innerHTML=`
-      <td style="font-size:12px;color:var(--muted)">${m.jor}</td>
-      <td><b>${m.part}</b>${m.data!=='—'?`<br><span style="font-size:11px;color:var(--muted)">${m.data}</span>`:''}${changed?'<br><span style="font-size:10px;color:var(--sand);font-weight:700">✎ CANVIAT</span>':''}${unassigned&&!semisPending?'<br><span style="font-size:10px;color:var(--muted);font-weight:700">⚠ SENSE COBRIR</span>':''}${isPlayed(m)&&!unassigned?'<br><span style="font-size:10px;color:var(--muted);font-weight:700">🔒 JUGAT</span>':''}</td>
-      <td class="hide-m"><span class="cat-pill ${catClass(m.cat)}">${m.cat}</span></td>
-      <td class="preu">${m.preu.toFixed(2)} €</td>
-      ${semisPending
-        ? `<td colspan="2"><button class="btn-primary semis-btn" data-match="${i}">Sortejar semis</button><div style="font-size:10.5px;color:var(--muted);margin-top:4px">Quan es confirmin. Sorteig entre els 4.</div></td>`
-        : `<td>${seatSelect(i,1,a.s1, changed&&orig?orig.s1:undefined, a.v1)}</td>
-      <td>${seatSelect(i,2,a.s2, changed&&orig?orig.s2:undefined, a.v2)}</td>`}`;
-    body.appendChild(tr);
+    const played = isPlayed(m);
+    const d = matchDate(m);
+    const time = (m.data.split('·')[1]||'').trim();
+    const sub = [m.comp==='Lliga' ? `Lliga · ${m.jor}` : m.comp, d ? time : 'data per confirmar', changed?'canviat':'', unassigned&&!semisPending?'sense cobrir':''].filter(Boolean).join(' · ');
+    const tag = played ? `<span class="tag plain">${LOCK_SVG}Jugat</span>` : m.comp!=='Lliga' ? `<span class="tag">${m.comp}</span>` : '';
+    const row=document.createElement('div');
+    row.className='m'+(played?' played':'')+(unassigned?' empty':'');
+    row.innerHTML=`
+      <div class="m-date"><b>${d?d.getUTCDate():'–'}</b>${d?MESOS_CURT[d.getUTCMonth()]:''}</div>
+      <div class="m-body">
+        <div><div class="m-top"><span class="m-name">${m.part}</span>${tag}</div><div class="m-sub">${sub}</div></div>
+        ${semisPending
+          ? `<div style="margin-top:10px"><button class="btn-primary semis-btn" data-match="${i}">Sortejar semis</button><div class="seat-n">Quan es confirmin. Sorteig entre els 4.</div></div>`
+          : `<div class="m-seats"><div>${seatSelect(i,1,a.s1, changed&&orig?orig.s1:undefined, a.v1)}</div><div>${seatSelect(i,2,a.s2, changed&&orig?orig.s2:undefined, a.v2)}</div></div>`}
+      </div>`;
+    body.appendChild(row);
   });
   // wire up the selects
   body.querySelectorAll('.seat-select').forEach(sel=>{
@@ -900,7 +892,12 @@ function route(){
   document.getElementById('viewMain').hidden = view!=='main';
   document.getElementById('viewBases').hidden = view!=='bases';
   document.getElementById('viewDiners').hidden = view!=='diners';
-  document.getElementById('toBases').style.visibility = view==='main' ? '' : 'hidden';
+  const main = view==='main';
+  document.getElementById('tabs').hidden = !main;
+  document.getElementById('toBases').hidden = !main;
+  document.getElementById('seasonLbl').hidden = !main;
+  document.getElementById('backTop').hidden = main;
+  document.getElementById('pageTitle').textContent = main ? 'Els nostres abonaments' : view==='diners' ? 'Diners que torna el tresorer' : 'Bases i normes';
   const bm=document.getElementById('basesMode'); if(bm) bm.textContent = MODE_LABEL[mode];
   window.scrollTo(0,0);
 }
@@ -935,7 +932,24 @@ async function loadSeason(){
   }
   renderSeason();
 }
+// Next home match across all phases. It stays up until the end of the match day.
+function renderNext(){
+  const el=document.getElementById('nextMatch');
+  const n=new Date(), today=Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+  const rows=[].concat(...Object.values(seasonRows).map(r=>r||[]));
+  const next=rows.filter(a=>{ const k=dateKey(MATCHES[a.idx]); return isFinite(k) && k>=today; })
+    .sort((a,b)=>dateKey(MATCHES[a.idx])-dateKey(MATCHES[b.idx]))[0];
+  el.classList.toggle('hidden', !next);
+  if(!next) return;
+  const m=MATCHES[next.idx], d=matchDate(m), time=(m.data.split('·')[1]||'').trim();
+  const seat=(p,v)=>`<span>${p<0?'Sense assignar':names[p]}${typeof v==='number'?'<small>entrada venuda</small>':''}</span>`;
+  el.innerHTML=`<div class="next-when">Pròxim partit · ${DIES[d.getUTCDay()]} ${d.getUTCDate()} ${MESOS[d.getUTCMonth()]}${time?', '+time:''}</div>
+    <div class="next-name">Barça – ${m.part}</div>
+    ${time?'':'<div class="next-tbc">Hora per confirmar</div>'}
+    <div class="next-seats">${seat(next.s1,next.v1)}${seat(next.s2,next.v2)}</div>`;
+}
 function renderSeason(){
+  renderNext();
   const nm = (names && names.length===4) ? names : [0,1,2,3].map(i=>document.getElementById('n'+i).value.trim()||('Persona '+(i+1)));
   const all = [].concat(...Object.values(seasonRows).map(r=>r||[]));
   const seats=[0,0,0,0], matches=[0,0,0,0], chN=[0,0,0,0];
@@ -1029,7 +1043,7 @@ async function draw(askConfirm){
   });
   updateClasicBox();
   document.getElementById('orderZone').classList.remove('hidden');
-  ['lg0','lg1','lg2','lg3'].forEach((id,i)=>document.getElementById(id).textContent=names[i]);
+  
   const assign = distribute();
   render(assign, true);
   document.getElementById('balanceSection').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -1086,12 +1100,14 @@ async function loadRmWinners(){
 }
 
 async function loadSavedDraw(){
+  const forMode = mode;
   updateLockUI();
   if(!cloudReady){ setSyncStatus('sync-off','Sense connexió al núvol (falten les claus de Supabase al fitxer)'); return; }
   setSyncStatus('sync-wait','Carregant sorteig guardat…');
   // always try to know the Madrid winners (for champions rule), from the regular row
   await loadRmWinners();
   const { data, error } = await sb.from('sorteig_resultat').select('data').eq('id',MODE_ROW[mode]).maybeSingle();
+  if(forMode!==mode) return; // the person has already moved to another phase
   if(error){ setSyncStatus('sync-off','Error carregant: '+error.message); return; }
   if(!data || !data.data || !data.data.assign || !data.data.assign.length){
     setSyncStatus('sync-ok',`Connectat al núvol — encara no hi ha cap sorteig de "${MODE_LABEL[mode]}"`);
@@ -1134,7 +1150,7 @@ async function loadSavedDraw(){
   });
   updateClasicBox();
   document.getElementById('orderZone').classList.remove('hidden');
-  ['lg0','lg1','lg2','lg3'].forEach((id,i)=>document.getElementById(id).textContent=names[i]);
+  
   render(assign, false);
   hasSavedDraw[mode] = true;
   updatePending();
@@ -1150,6 +1166,10 @@ document.querySelectorAll('#modeSelect .mode-btn').forEach(btn=>{
     document.querySelectorAll('#modeSelect .mode-btn').forEach(b=>b.classList.remove('on'));
     btn.classList.add('on');
     mode = btn.dataset.mode;
+    // drop the previous phase first, so an edit made while loading can't be saved into this one
+    currentAssign = null; originalAssign = null;
+    document.getElementById('tableSection').classList.add('hidden');
+    document.getElementById('orderZone').classList.add('hidden');
     // reset checkboxes + views, rebuild grid/legend for the new mode
     blocks={};
     renderBlockGrid();
