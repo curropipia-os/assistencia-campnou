@@ -150,6 +150,7 @@
   .sec-title{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:24px 0 10px}
   .mode-btn:hover{border-color:var(--sea-bright)}
   .mode-btn.on{border-color:var(--grana);background:#fdf0f3;box-shadow:0 0 0 1px var(--grana) inset}
+  .seat-static{display:inline-block;padding:5px 10px;border:1px solid var(--line);border-radius:7px;font-size:13px;font-weight:700;background:#f6f3ee;min-width:72px}
   .seat-select{padding:5px 8px;border:1px solid var(--line);border-radius:7px;font-size:13px;font-weight:700;background:#fff;cursor:pointer;font-family:inherit;max-width:110px}
   .seat-select:focus{outline:2px solid var(--sea-bright);outline-offset:-1px}
   .collapse-btn{font-size:11px;font-weight:700;color:var(--ink-soft);border:1px solid var(--line);border-radius:99px;padding:4px 11px;background:#fff;letter-spacing:.02em}
@@ -234,7 +235,7 @@
 
     <section id="tableSection" class="card hidden" style="margin-top:22px">
       <div class="step-label">Partits</div>
-      <p class="hint" style="margin-top:0">Per cedir un seient, tria la persona al desplegable. Si una entrada s'ha venut a algú de fora del grup, marca <b>Venut</b> i escriu-hi el preu. Tot es desa sol per als 4.</p>
+      <p class="hint" style="margin-top:0">Per cedir un seient, tria la persona al desplegable. Si una entrada s'ha venut a algú de fora del grup, marca <b>Venut</b> i escriu-hi el preu. Tot es desa sol per als 4. Dos dies després de cada partit, qui hi va anar queda fixat i ja no es pot canviar.</p>
       <div class="legend">
         <span><span class="dot" style="background:var(--p1)"></span><b id="lg0">P1</b></span>
         <span><span class="dot" style="background:var(--p2)"></span><b id="lg1">P2</b></span>
@@ -432,6 +433,13 @@ function dateKey(m){
   if(!r) return Infinity; // knockouts without a date go last
   const t=/(\d{1,2})[.:](\d{2})/.exec((m.data.split('·')[1])||'');
   return Date.UTC(2000+ +r[3], +r[2]-1, +r[1], t?+t[1]:12, t?+t[2]:0);
+}
+// A match is closed 2 days after its date: who went can still be seen, but not changed.
+// Matches without a date (knockouts not yet scheduled) are never closed.
+const PLAYED_MARGIN_MS = 2*24*60*60*1000;
+function isPlayed(m){
+  const k=dateKey(m);
+  return isFinite(k) && Date.now() > k + PLAYED_MARGIN_MS;
 }
 const DISPLAY_ORDER = MATCHES.map((m,i)=>i)
   .sort((a,b)=> (dateKey(MATCHES[a])-dateKey(MATCHES[b])) || (a-b));
@@ -649,12 +657,16 @@ function seatSelect(matchIdx, seatNum, current, orig, sold){
   // (e.g. J1 Athletic, played before the split), so it can be fixed but not chosen.
   const m=MATCHES[matchIdx];
   const fixedEmpty = m.comp==='Lliga' && m.jor==='J1';
+  const played = !fixedEmpty && isPlayed(m);
   let opts = current<0 ? `<option value="-1" selected>— Ningú —</option>` : '';
   for(let p=0;p<4;p++){
     opts+=`<option value="${p}" ${p===current?'selected':''}>${names[p]}</option>`;
   }
   const border = current<0 ? 'var(--muted)' : COLORS[current];
-  const sel = `<select class="seat-select" data-match="${matchIdx}" data-seat="${seatNum}" ${fixedEmpty?'disabled title="Partit jugat abans del repartiment"':''}
+  // played match: a fixed label with who went, no dropdown
+  const sel = played
+    ? `<span class="seat-static" title="Partit jugat: ja no es pot canviar" style="border-left:4px solid ${border}">${current<0?'Ningú':names[current]}</span>`
+    : `<select class="seat-select" data-match="${matchIdx}" data-seat="${seatNum}" ${fixedEmpty?'disabled title="Partit jugat abans del repartiment"':''}
             style="border-left:4px solid ${border}${fixedEmpty?';opacity:.55;cursor:not-allowed':''}">${opts}</select>`;
   if(fixedEmpty) return sel + `<div style="font-size:10.5px;color:var(--muted);margin-top:3px">Jugat abans del repartiment</div>`;
   // note the original attendee when this seat has changed
@@ -692,7 +704,7 @@ function renderTable(){
     if(unassigned) tr.style.background='#f0eee9';
     tr.innerHTML=`
       <td style="font-size:12px;color:var(--muted)">${m.jor}</td>
-      <td><b>${m.part}</b>${m.data!=='—'?`<br><span style="font-size:11px;color:var(--muted)">${m.data}</span>`:''}${changed?'<br><span style="font-size:10px;color:var(--sand);font-weight:700">✎ CANVIAT</span>':''}${unassigned&&!semisPending?'<br><span style="font-size:10px;color:var(--muted);font-weight:700">⚠ SENSE COBRIR</span>':''}</td>
+      <td><b>${m.part}</b>${m.data!=='—'?`<br><span style="font-size:11px;color:var(--muted)">${m.data}</span>`:''}${changed?'<br><span style="font-size:10px;color:var(--sand);font-weight:700">✎ CANVIAT</span>':''}${unassigned&&!semisPending?'<br><span style="font-size:10px;color:var(--muted);font-weight:700">⚠ SENSE COBRIR</span>':''}${isPlayed(m)&&!unassigned?'<br><span style="font-size:10px;color:var(--muted);font-weight:700">🔒 JUGAT</span>':''}</td>
       <td class="hide-m"><span class="cat-pill ${catClass(m.cat)}">${m.cat}</span></td>
       <td class="preu">${m.preu.toFixed(2)} €</td>
       ${semisPending
@@ -761,6 +773,7 @@ function onSeatChange(sel){
   const mi=+sel.dataset.match, seat=+sel.dataset.seat, val=+sel.value;
   const a=currentAssign.find(x=>x.idx===mi);
   if(!a) return;
+  if(isPlayed(MATCHES[mi])){ renderTable(); return; } // closed match: ignore
   // the same person MAY take both seats (e.g. going with a child) —
   // in that case they absorb the full value of the match (two halves).
   if(seat===1) a.s1=val; else a.s2=val;
