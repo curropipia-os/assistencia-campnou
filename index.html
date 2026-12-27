@@ -663,11 +663,10 @@ function seatSelect(matchIdx, seatNum, current, orig, sold){
     opts+=`<option value="${p}" ${p===current?'selected':''}>${names[p]}</option>`;
   }
   const border = current<0 ? 'var(--muted)' : COLORS[current];
-  // played match: a fixed label with who went, no dropdown
-  const sel = played
-    ? `<span class="seat-static" title="Partit jugat: ja no es pot canviar" style="border-left:4px solid ${border}">${current<0?'Ningú':names[current]}</span>`
-    : `<select class="seat-select" data-match="${matchIdx}" data-seat="${seatNum}" ${fixedEmpty?'disabled title="Partit jugat abans del repartiment"':''}
-            style="border-left:4px solid ${border}${fixedEmpty?';opacity:.55;cursor:not-allowed':''}">${opts}</select>`;
+  // played match (or J1): same look — a greyed, disabled dropdown that still shows who went
+  const locked = fixedEmpty || played;
+  const sel = `<select class="seat-select" data-match="${matchIdx}" data-seat="${seatNum}" ${locked?`disabled title="${fixedEmpty?'Partit jugat abans del repartiment':'Partit jugat: ja no es pot canviar'}"`:''}
+            style="border-left:4px solid ${border}${locked?';opacity:.55;cursor:not-allowed':''}">${opts}</select>`;
   if(fixedEmpty) return sel + `<div style="font-size:10.5px;color:var(--muted);margin-top:3px">Jugat abans del repartiment</div>`;
   // note the original attendee when this seat has changed
   let note='';
