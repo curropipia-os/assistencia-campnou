@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Els nostres abonaments · 2026-27</title>
+<title>Passis FCB · 2026-27</title>
 <!--
   ============================================================
   CONFIGURACIÓ DE SUPABASE (per guardar el sorteig al núvol)
@@ -207,7 +207,7 @@
       <a class="nav-link" href="#" id="backTop" hidden>← Tornar als partits</a>
       <a class="nav-link" href="#bases" id="toBases">Bases i normes →</a>
     </div>
-    <h1 id="pageTitle">Els nostres abonaments</h1>
+    <h1 id="pageTitle">Passis FCB</h1>
     <div id="syncStatus" class="sync-status sync-wait"></div>
   </div>
 </header>
@@ -897,7 +897,7 @@ function route(){
   document.getElementById('toBases').hidden = !main;
   document.getElementById('seasonLbl').hidden = !main;
   document.getElementById('backTop').hidden = main;
-  document.getElementById('pageTitle').textContent = main ? 'Els nostres abonaments' : view==='diners' ? 'Diners que torna el tresorer' : 'Bases i normes';
+  document.getElementById('pageTitle').textContent = main ? 'Passis FCB' : view==='diners' ? 'Diners que torna el tresorer' : 'Bases i normes';
   const bm=document.getElementById('basesMode'); if(bm) bm.textContent = MODE_LABEL[mode];
   window.scrollTo(0,0);
 }
